@@ -1,0 +1,44 @@
+# MATLAB temporary and backup files
+*.asv
+*.m~
+*.autosave
+
+# MATLAB and Simulink generated caches
+slprj/
+codegen/
+*.slxc
+*.mexw64
+*.mexw32
+
+# Simulink generated code and reports
+*_grt_rtw/
+*_ert_rtw/
+*_rtw/
+html/
+report/
+
+# Simulation and diagnostic output
+*.log
+*.tmp
+*.bak
+*.out
+results/
+logs/
+build/
+
+# MATLAB project and user settings
+*.prj.user
+*.mlsettings
+
+# Python caches and local virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editor and operating-system metadata
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
