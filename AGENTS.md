@@ -69,6 +69,17 @@ Do not jump directly to controller design, automated test suites, switching-leve
 
 ## MATLAB and Simulink operations
 
+- Before creating or editing any Simulink model or model-generation script,
+  read and comply with `docs/standards/SIMULINK_MODEL_GENERATION_STANDARD.md`.
+- Apply the relevant project profile under `docs/modeling/` in addition to the
+  reusable core standard. The current converter profile is
+  `docs/modeling/HYALA_SIMULINK_ARCHITECTURE_PROFILE.md`.
+- Treat hierarchy, readability, deterministic layout, signal routing, and
+  direct interactive usability as required model behavior, not optional
+  presentation polish.
+- A generated model is not complete until the objective style checker and the
+  required visual review both pass.
+
 - Use the installed MATLAB Engine for Python or MATLAB batch execution only from within this project.
 - MATLAB/Simulink startup, model creation, compilation, and simulation may take time. Wait for completion and do not launch overlapping MATLAB operations against the same model.
 - Save generated `.slx`, `.m`, logs, and exported results only inside this project.
