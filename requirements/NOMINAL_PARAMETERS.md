@@ -67,3 +67,41 @@ All initial conditions and nominal duties must satisfy these equations simultane
 3. Confirm `RSAC`, `CDC`, `LA`, `RA`, and `CInj` from the latest retained circuit.
 4. Confirm whether `LA` already represents every series inductor carrying `iA`.
 5. Confirm the positive polarity of `vInj` and whether negative injection must be supported.
+
+## Version 0.1 provisional implementation set
+
+The first nonlinear Simulink implementation uses the following explicitly
+provisional values. These values enable model construction and a numerical
+comparison with the latest retained PSIM operating case; they are not promoted
+to confirmed component values.
+
+| Quantity | Symbol | Version 0.1 value | Basis |
+|---|---:|---:|---|
+| Buck common-mode resistance | `RB` | 9.4 mOhm | Inferred from the latest reported buck duty, voltage, and total current |
+| SAC voltage ratio | `KS` | 0.25 | Existing provisional value |
+| SAC equivalent resistance | `RSAC` | 1.16 mOhm | Existing provisional value |
+| Floating DC-link capacitance | `CDC` | 10 mF | Existing provisional value |
+| AFB injection inductance | `LA` | 400 uH | Existing provisional value |
+| AFB injection resistance | `RA` | 12.5 mOhm | Midpoint of the existing 12-13 mOhm provisional range |
+| Injection capacitance | `CInj` | 100 uF | Existing provisional value |
+
+The version 0.1 startup scenario starts all five states from zero and applies
+constant external inputs:
+
+```text
+VBus       = 800 V
+dB         = 0.060006
+dA         = 0.82207
+iLoad      = 40.36 A
+i48Load    = 29.5 A
+VSeriesBus = 800 V
+```
+
+The `i48Load` value is an inferred stimulus for reproducing the latest combined
+PSIM case. It remains an external plant disturbance and can be set to zero for
+a configuration without the local 48 V branch.
+
+The model is not initialized at a precomputed equilibrium. Its first numerical
+check applies these duties and disturbances from zero stored energy, allows the
+nonlinear ODEs to approach steady state, and then evaluates the five equilibrium
+residuals and compares the final states with the PSIM reference values.
