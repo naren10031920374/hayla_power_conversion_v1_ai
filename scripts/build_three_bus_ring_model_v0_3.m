@@ -159,7 +159,7 @@ for k = 1:3
     addNamedLine(modelName, [plant '/1'], ...
         sprintf('Results and Logging/%d', k), ['plantOut' tag]);
     addNamedLine(modelName, sprintf('Select vOut b%d/1', k), ...
-        sprintf('Ring Network/%d', k), ['vOut' tag]);
+        sprintf('Ring Network/%d', k), '');   % Bus Selector output: label is fixed by the selected signal
 end
 
 outputs = {'vOut_b1', 'vOut_b2', 'vOut_b3', 'vInj_b1', 'vInj_b2', ...
@@ -437,9 +437,9 @@ for k = 1:3
     addNamedLine(systemName, sprintf('plantOut_b%d/1', k), ...
         sprintf('Select b%d/1', k), sprintf('plantOut_b%d', k));
     addNamedLine(systemName, sprintf('Select b%d/1', k), ...
-        sprintf('vOut_b%d/1', k), sprintf('vOut_b%d', k));
+        sprintf('vOut_b%d/1', k), '');   % Bus Selector output: label is fixed by the selected signal
     addNamedLine(systemName, sprintf('Select b%d/2', k), ...
-        sprintf('vInj_b%d/1', k), sprintf('vInj_b%d', k));
+        sprintf('vInj_b%d/1', k), '');   % Bus Selector output: label is fixed by the selected signal
     addNamedLine(systemName, sprintf('iSrc_in_b%d/1', k), ...
         sprintf('iSrc_b%d/1', k), sprintf('iSrc_b%d', k));
 end
@@ -484,7 +484,9 @@ end
 
 function lineHandle = addNamedLine(systemName, source, destination, name)
 lineHandle = add_line(systemName, source, destination, 'autorouting', 'on');
-set_param(lineHandle, 'Name', name);
+if ~isempty(name)
+    set_param(lineHandle, 'Name', name);
+end
 end
 
 function closeIfLoaded(modelName)
