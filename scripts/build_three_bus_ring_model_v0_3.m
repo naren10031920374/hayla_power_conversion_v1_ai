@@ -97,8 +97,13 @@ note.Position = [40 900 1100 980];
 
 % Save first so the InitFcn callback can locate the project folder from the
 % model file name, then compile once to confirm the diagram updates cleanly.
+% Simulink may enlarge a subsystem block when ports are added, which leaves its
+% corners off the 20 px grid. Snap every off-grid subsystem back to the grid
+% (size is rounded up so all ports still fit) and report what changed.
+snapSubsystemsToGrid(modelName);
 save_system(modelName, modelFile);
 set_param(modelName, 'SimulationCommand', 'update');
+snapSubsystemsToGrid(modelName);
 save_system(modelName, modelFile);
 close_system(modelName, 0);
 
@@ -480,6 +485,21 @@ end
 function addEquationNote(systemName, textValue)
 note = Simulink.Annotation(systemName, textValue);
 note.Position = [40 620 1080 700];
+end
+
+function snapSubsystemsToGrid(modelName)
+grid = 20;
+blocks = find_system(modelName, 'BlockType', 'SubSystem');
+for k = 1:numel(blocks)
+    pos = get_param(blocks{k}, 'Position');
+    newPos = pos;
+    newPos(1:2) = round(pos(1:2) / grid) * grid;
+    newPos(3:4) = newPos(1:2) + max(grid, ceil((pos(3:4) - pos(1:2)) / grid) * grid);
+    if any(newPos ~= pos)
+        set_param(blocks{k}, 'Position', newPos);
+        fprintf('SNAPPED %s [%s] -> [%s]\n', blocks{k}, num2str(pos), num2str(newPos));
+    end
+end
 end
 
 function lineHandle = addNamedLine(systemName, source, destination, name)
