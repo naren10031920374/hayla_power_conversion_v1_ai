@@ -89,9 +89,9 @@ end
 function addScenarioInputs(systemName)
 Simulink.SubSystem.deleteContents(systemName);
 
-names = {'dB', 'dA', 'iLoad', 'VBus', 'i48Load'};
+names = {'dB', 'dA', 'iLoad', 'VBus'};
 values = {'scenario.dB', 'scenario.dA', 'scenario.iLoad', ...
-    'scenario.VBus', 'scenario.i48Load'};
+    'scenario.VBus'};
 
 for k = 1:numel(names)
     y = 40 + (k-1)*80;
@@ -113,7 +113,7 @@ end
 function addHierarchicalPlant(plant)
 Simulink.SubSystem.deleteContents(plant);
 
-inputs = {'dB', 'dA', 'iLoad', 'VBus', 'i48Load'};
+inputs = {'dB', 'dA', 'iLoad', 'VBus'};
 for k = 1:numel(inputs)
     y = 80 + (k-1)*80;
     add_block('simulink/Ports & Subsystems/In1', ...
@@ -141,7 +141,6 @@ addOutputComposition([plant '/Output Composition']);
 % Forward command and physical-stage connections.
 addNamedLine(plant, 'dB/1', 'Buck Dynamics/1', 'dB');
 addNamedLine(plant, 'VBus/1', 'Buck Dynamics/2', 'VBus');
-addNamedLine(plant, 'i48Load/1', 'Buck Dynamics/4', 'i48Load');
 addNamedLine(plant, 'dA/1', 'AFB and Injection Dynamics/1', 'dA');
 addNamedLine(plant, 'iLoad/1', 'AFB and Injection Dynamics/3', 'iLoad');
 addNamedLine(plant, 'Buck Dynamics/2', ...
@@ -191,7 +190,7 @@ end
 
 function addBuckDynamics(systemName)
 Simulink.SubSystem.deleteContents(systemName);
-addLeafInputs(systemName, {'dB', 'VBus', 'iSAC_in', 'i48Load'});
+addLeafInputs(systemName, {'dB', 'VBus', 'iSAC_in'});
 
 % Row 1: LB*diB/dt = dB*VBus - RB*iB - vB.
 add_block('simulink/Math Operations/Product', [systemName '/dB_x_VBus'], ...
@@ -206,9 +205,9 @@ add_block('simulink/Math Operations/Gain', [systemName '/inv_LB'], ...
 add_block('simulink/Continuous/Integrator', [systemName '/int_iB'], ...
     'InitialCondition', 'x0.iB', 'Position', [700 40 740 80]);
 
-% Row 2: CB*dvB/dt = iB - iSAC_in - i48Load.
+% Row 2: CB*dvB/dt = iB - iSAC_in.
 add_block('simulink/Math Operations/Sum', [systemName '/capacitor_kcl'], ...
-    'Inputs', '+--', 'IconShape', 'rectangular', ...
+    'Inputs', '+-', 'IconShape', 'rectangular', ...
     'Position', [440 240 480 300]);
 add_block('simulink/Math Operations/Gain', [systemName '/inv_CB'], ...
     'Gain', '1/P.CB', 'Position', [540 240 620 280]);
@@ -235,7 +234,6 @@ addNamedLine(systemName, 'int_iB/1', 'iB/1', 'iB');
 
 addNamedLine(systemName, 'from_iB_CB/1', 'capacitor_kcl/1', 'iB');
 addNamedLine(systemName, 'iSAC_in/1', 'capacitor_kcl/2', 'iSAC_in');
-addNamedLine(systemName, 'i48Load/1', 'capacitor_kcl/3', 'i48Load');
 addNamedLine(systemName, 'capacitor_kcl/1', 'inv_CB/1', 'iCB');
 addNamedLine(systemName, 'inv_CB/1', 'int_vB/1', 'dvB_dt');
 addNamedLine(systemName, 'int_vB/1', 'vB/1', 'vB');
@@ -243,7 +241,7 @@ addNamedLine(systemName, 'int_vB/1', 'vB/1', 'vB');
 addEquationNote(systemName, [ ...
     'Buck Dynamics' newline ...
     'diB/dt = (dB*VBus - RB*iB - vB)/LB' newline ...
-    'dvB/dt = (iB - iSAC_in - i48Load)/CB']);
+    'dvB/dt = (iB - iSAC_in)/CB']);
 end
 
 function addSacDcLink(systemName)
@@ -485,7 +483,7 @@ note.Position = [40 740 440 800];
 end
 
 function connectRoot(modelName)
-inputNames = {'dB', 'dA', 'iLoad', 'VBus', 'i48Load'};
+inputNames = {'dB', 'dA', 'iLoad', 'VBus'};
 for k = 1:numel(inputNames)
     addNamedLine(modelName, ['Scenario Inputs/' num2str(k)], ...
         ['Averaged Plant/' num2str(k)], inputNames{k});

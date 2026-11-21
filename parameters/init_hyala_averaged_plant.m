@@ -29,7 +29,6 @@ scenario.VBus = 800;          % V
 scenario.dB = 0.060006;       % -
 scenario.dA = 0.82207;        % -
 scenario.iLoad = 40.36;       % A, prescribed downstream current
-scenario.i48Load = 29.5;      % A, inferred local 48 V load
 scenario.stopTime = 0.75;     % s, permits the lightly damped AFB LC mode to settle
 
 % Configurable nonlinear plant initial conditions. Version 0.1 intentionally
@@ -47,11 +46,3 @@ solver.name = 'ode45';
 solver.relTol = '1e-6';
 solver.absTol = '1e-8';
 solver.maxStep = '1e-5';      % s
-
-% PSIM reference values used only for post-simulation comparison.
-psimRef = struct();
-psimRef.iB = 35.9;            % A
-psimRef.vB = 47.666;          % V
-psimRef.vDC = 11.928;         % V
-psimRef.iA = 40.36;           % A
-psimRef.vInj = 7.209;         % V

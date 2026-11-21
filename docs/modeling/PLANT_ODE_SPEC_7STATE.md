@@ -52,10 +52,12 @@ while retaining separate current states. Independent duties allow future phase-c
 The external electrical inputs are
 
 ```text
-w = [VBus, iLoad, i48Load]^T
+w = [VBus, iLoad]^T
 ```
 
-where `VBus` is the high-voltage buck input, `iLoad` is the series-output load current, and `i48Load` is any **physically present** additional load on the 48 V buck bus. Set `i48Load = 0` if that branch is absent. A resistive shunt can instead be represented algebraically as `i48Load = vB/Rsh`.
+where `VBus` is the high-voltage buck input and `iLoad` is the series-output
+load current. The sacrificial local 48 V load is excluded from the retained
+plant and its phase-resolved reference.
 
 Define the bipolar averaged AFB modulation factor as
 
@@ -103,14 +105,13 @@ diL3/dt = (d3*VBus - R3*iL3 - vB)/L3.
 KCL at the common buck output capacitor gives
 
 ```text
-CB*dvB/dt = iL1 + iL2 + iL3 - iSAC,in - i48Load.  (4)
+CB*dvB/dt = iL1 + iL2 + iL3 - iSAC,in.            (4)
 ```
 
 Using the SAC input-current relation developed below,
 
 ```text
-dvB/dt = (iL1 + iL2 + iL3 - KS*iSAC,out
-         - i48Load)/CB.
+dvB/dt = (iL1 + iL2 + iL3 - KS*iSAC,out)/CB.
 ```
 
 For identical phases with equal duty, the familiar common-mode equivalent is
@@ -236,7 +237,7 @@ diL2/dt = (d2*VBus - R2*iL2 - vB)/L2
 diL3/dt = (d3*VBus - R3*iL3 - vB)/L3
 
 dvB/dt  = (iL1 + iL2 + iL3
-            - KS*(KS*vB - vDC)/RSAC - i48Load)/CB
+            - KS*(KS*vB - vDC)/RSAC)/CB
 
 dvDC/dt = ((KS*vB - vDC)/RSAC - m*iA)/CDC
 
@@ -288,15 +289,6 @@ Prescribed transient: iLoad = commanded waveform
 
 For a constant-power load, the denominator must remain physically meaningful (positive, nonzero output voltage). The different load laws have different incremental impedances and therefore can change the linearized poles and damping even when the converter ODEs are unchanged.
 
-If a 48 V shunt or other local buck-side load exists, retain its algebraic current:
-
-```text
-Resistive shunt:      i48Load = vB/Rsh
-No local load:        i48Load = 0.
-```
-
-This local branch is not silently discarded: its presence should be checked against the actual PSIM schematic. For example, a 1.5-ohm shunt draws 32 A at 48 V and materially changes the operating point.
-
 ## Steady-state equations
 
 For constant electrical inputs, duty ratios, and load current, set all seven state derivatives to zero. The resulting equilibrium relations are
@@ -310,7 +302,7 @@ KS*vB0 - vDC0 = RSAC*iSAC,out0
 
 vInj0      = m0*vDC0 - RA*iA0
 
-iL10 + iL20 + iL30 = KS*iSAC,out0 + i48Load0
+iL10 + iL20 + iL30 = KS*iSAC,out0
 
 d10*VBus0  = R1*iL10 + vB0
 
@@ -342,7 +334,6 @@ dE/dt = VBus*(d1*iL1 + d2*iL2 + d3*iL3)
         - R1*iL1^2 - R2*iL2^2 - R3*iL3^2
         - RSAC*iSAC,out^2
         - RA*iA^2
-        - vB*i48Load
         - vInj*iLoad.
 ```
 

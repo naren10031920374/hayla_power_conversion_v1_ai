@@ -40,7 +40,9 @@ u = [dB, dA, iLoad],
 m = 2*dA - 1.
 ```
 
-`VBus` and the optional `i48Load` are electrical disturbances. Do not add individual buck phase-current states to the baseline unless the work explicitly moves to the seven-state model.
+`VBus` is an electrical disturbance. The sacrificial local 48 V load is not
+part of the retained plant. Do not add individual buck phase-current states to
+the baseline unless the work explicitly moves to the seven-state model.
 
 ## Required workflow
 
@@ -59,7 +61,7 @@ Do not jump directly to controller design, automated test suites, switching-leve
 
 - Keep SI units in all parameter definitions.
 - Use explicit names and units for every parameter.
-- Keep the local 48 V load optional and visible; never hide it inside another parameter.
+- Do not reintroduce the removed sacrificial local 48 V load without an explicit new requirement and a documented plant-equation revision.
 - Keep the downstream load law outside the core plant ODE subsystem when practical.
 - Preserve the SAC current-reflection relation and the AFB voltage/current modulation relations.
 - Do not force `vDC = KS*vB`; `vDC` is an independent state in the five-state model.

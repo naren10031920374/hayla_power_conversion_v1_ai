@@ -67,9 +67,9 @@ fprintf('MODEL_GENERATED=%s\n', modelFile);
 end
 
 function addTopLevelHarness(modelName)
-inputNames = {'dB', 'dA', 'iLoad', 'VBus', 'i48Load'};
+inputNames = {'dB', 'dA', 'iLoad', 'VBus'};
 inputValues = {'scenario.dB', 'scenario.dA', 'scenario.iLoad', ...
-    'scenario.VBus', 'scenario.i48Load'};
+    'scenario.VBus'};
 
 for k = 1:numel(inputNames)
     y = 45 + (k-1)*65;
@@ -103,7 +103,7 @@ end
 end
 
 function connectTopLevelHarness(modelName)
-inputNames = {'dB', 'dA', 'iLoad', 'VBus', 'i48Load'};
+inputNames = {'dB', 'dA', 'iLoad', 'VBus'};
 for k = 1:numel(inputNames)
     add_line(modelName, [inputNames{k} '/1'], ...
         ['Averaged Plant/' num2str(k)], 'autorouting', 'on');
@@ -141,7 +141,7 @@ function addPlantSubsystem(plant)
 Simulink.SubSystem.deleteContents(plant);
 
 % Inputs.
-inNames = {'dB', 'dA', 'iLoad', 'VBus', 'i48Load'};
+inNames = {'dB', 'dA', 'iLoad', 'VBus'};
 for k = 1:numel(inNames)
     y = 45 + (k-1)*70;
     add_block('simulink/Ports & Subsystems/In1', [plant '/' inNames{k}], ...
@@ -175,7 +175,7 @@ add_block('simulink/Math Operations/Gain', [plant '/inv_RSAC'], ...
 add_block('simulink/Math Operations/Gain', [plant '/KS_iSAC_out'], ...
     'Gain', 'P.KS', 'Position', [760 95 825 125]);
 add_block('simulink/Math Operations/Sum', [plant '/buck_capacitor_kcl'], ...
-    'Inputs', '+--', 'Position', [325 115 350 165]);
+    'Inputs', '+-', 'Position', [325 115 350 165]);
 add_block('simulink/Math Operations/Gain', [plant '/inv_CB'], ...
     'Gain', '1/P.CB', 'Position', [370 120 420 150]);
 
@@ -230,7 +230,6 @@ wire(plant, 'sac_voltage_drop/1', 'inv_RSAC/1');
 wire(plant, 'inv_RSAC/1', 'KS_iSAC_out/1');
 wire(plant, 'int_iB/1', 'buck_capacitor_kcl/1');
 wire(plant, 'KS_iSAC_out/1', 'buck_capacitor_kcl/2');
-wire(plant, 'i48Load/1', 'buck_capacitor_kcl/3');
 wire(plant, 'buck_capacitor_kcl/1', 'inv_CB/1');
 wire(plant, 'inv_CB/1', 'int_vB/1');
 

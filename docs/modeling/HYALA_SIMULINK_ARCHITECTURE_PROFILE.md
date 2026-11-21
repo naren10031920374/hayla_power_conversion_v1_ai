@@ -41,7 +41,7 @@ layer and shall not contain primitive plant equations.
 
 States: `iB`, `vB`.
 
-Inputs: `dB`, `VBus`, `iSAC_in`, `i48Load`.
+Inputs: `dB`, `VBus`, `iSAC_in`.
 
 Outputs: `iB`, `vB`.
 

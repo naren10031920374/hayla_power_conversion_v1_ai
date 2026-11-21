@@ -47,13 +47,14 @@ Define the bipolar averaged AFB modulation factor as
 m = 2*dA - 1.
 ```
 
-The electrical disturbances are
+The electrical disturbance is
 
 ```text
-w = [VBus, i48Load]
+w = [VBus]
 ```
 
-where `VBus` is the buck input voltage and `i48Load` is any additional load physically connected to the 48 V buck output. Set `i48Load = 0` when that branch is absent.
+where `VBus` is the buck input voltage. The sacrificial local 48 V load used in
+an earlier PSIM operating case is excluded from the retained plant.
 
 The retained parameters are
 
@@ -98,7 +99,7 @@ diB/dt = (dB*VBus - RB*iB - vB)/LB.                (1)
 KCL at the buck output capacitor gives
 
 ```text
-CB*dvB/dt = iB - iSAC,in - i48Load.                (2)
+CB*dvB/dt = iB - iSAC,in.                          (2)
 ```
 
 The SAC input-current relation below produces the fully coupled form of this equation.
@@ -134,8 +135,7 @@ iSAC,in = KS*iSAC,out.                             (6)
 Substituting into Equation (2) gives the buck-capacitor ODE
 
 ```text
-dvB/dt = [iB - KS*(KS*vB - vDC)/RSAC
-          - i48Load]/CB.                           (7)
+dvB/dt = [iB - KS*(KS*vB - vDC)/RSAC]/CB.          (7)
 ```
 
 The finite resistance accounts for retained low-frequency SAC voltage drop and loss:
@@ -223,8 +223,7 @@ the complete nonlinear averaged plant is
 ```text
 diB/dt = (dB*VBus - RB*iB - vB)/LB
 
-dvB/dt = [iB - KS*(KS*vB - vDC)/RSAC
-           - i48Load]/CB
+dvB/dt = [iB - KS*(KS*vB - vDC)/RSAC]/CB
 
 dvDC/dt = [(KS*vB - vDC)/RSAC - m*iA]/CDC
 
@@ -280,14 +279,6 @@ Constant-power load:  iLoad = PLoad/(VSeriesBus + vInj)
 Prescribed transient: iLoad = commanded waveform
 ```
 
-The optional local 48 V load can similarly be defined outside the ODE block:
-
-```text
-No local load:        i48Load = 0
-Resistive local load: i48Load = vB/R48
-Constant-power load:  i48Load = P48/vB.
-```
-
 ## Steady-state equations
 
 For constant inputs, set all five derivatives to zero:
@@ -301,7 +292,7 @@ KS*vB0 - vDC0 = RSAC*iSAC,out0
 
 vInj0 = m0*vDC0 - RA*iA0
 
-iB0 = KS*iSAC,out0 + i48Load0
+iB0 = KS*iSAC,out0
 
 dB0*VBus0 = RB*iB0 + vB0
 
@@ -326,7 +317,6 @@ dE/dt = dB*VBus*iB
         - RB*iB^2
         - RSAC*iSAC,out^2
         - RA*iA^2
-        - vB*i48Load
         - vInj*iLoad.
 ```
 

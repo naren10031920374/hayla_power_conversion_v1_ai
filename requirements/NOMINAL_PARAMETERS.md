@@ -36,7 +36,6 @@ This document records the starting parameter set for the five-state averaged pla
 | Floating-link nominal voltage | `vDC_nom` | Approximately 11.9-12 V |
 | Downstream load definition | `iLoad` or load law | Confirm resistor, constant power, or prescribed current |
 | Nominal high-voltage load | `RLoad` / `PLoad` | A 20 ohm operating case appears in the latest export |
-| Optional local 48 V load | `i48Load` | Present in at least one combined PSIM result; confirm whether retained in the target plant |
 | Nominal buck duty | `dB0` | Approximately 0.06 before loss compensation |
 | Nominal AFB duty/modulation | `dA0`, `m0` | Must be recalculated from the confirmed equilibrium |
 
@@ -51,7 +50,7 @@ KS*vB0 - vDC0 = RSAC*iSAC,out0
 
 vInj0 = m0*vDC0 - RA*iA0
 
-iB0 = KS*iSAC,out0 + i48Load0
+iB0 = KS*iSAC,out0
 
 dB0*VBus0 = RB*iB0 + vB0
 
@@ -62,11 +61,10 @@ All initial conditions and nominal duties must satisfy these equations simultane
 
 ## Decisions required before implementation
 
-1. Confirm whether the local 48 V load belongs in the target plant.
-2. Confirm the downstream load law and nominal operating point.
-3. Confirm `RSAC`, `CDC`, `LA`, `RA`, and `CInj` from the latest retained circuit.
-4. Confirm whether `LA` already represents every series inductor carrying `iA`.
-5. Confirm the positive polarity of `vInj` and whether negative injection must be supported.
+1. Confirm the downstream load law and nominal operating point.
+2. Confirm `RSAC`, `CDC`, `LA`, `RA`, and `CInj` from the latest retained circuit.
+3. Confirm whether `LA` already represents every series inductor carrying `iA`.
+4. Confirm the positive polarity of `vInj` and whether negative injection must be supported.
 
 ## Version 0.1 provisional implementation set
 
@@ -93,15 +91,16 @@ VBus       = 800 V
 dB         = 0.060006
 dA         = 0.82207
 iLoad      = 40.36 A
-i48Load    = 29.5 A
 VSeriesBus = 800 V
 ```
 
-The `i48Load` value is an inferred stimulus for reproducing the latest combined
-PSIM case. It remains an external plant disturbance and can be set to zero for
-a configuration without the local 48 V branch.
+The sacrificial local 48 V load used in an earlier combined PSIM case is
+explicitly excluded from the retained plant. Consequently, that older PSIM
+operating point is not a direct numerical reference for the revised startup
+scenario; a consistent no-local-load operating point must be recalculated.
 
 The model is not initialized at a precomputed equilibrium. Its first numerical
 check applies these duties and disturbances from zero stored energy, allows the
 nonlinear ODEs to approach steady state, and then evaluates the five equilibrium
-residuals and compares the final states with the PSIM reference values.
+residuals. Comparison with PSIM requires a new reference case using the same
+no-local-load architecture.

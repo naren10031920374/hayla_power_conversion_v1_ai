@@ -51,7 +51,7 @@ assertGain([plant '/AFB and Injection Dynamics/AFB Inductor Dynamics/inv_LA'], '
 assertGain([plant '/AFB and Injection Dynamics/Injection Capacitor Dynamics/inv_CInj'], '1/P.CInj');
 
 assertSum([plant '/Buck Dynamics/inductor_kvl'], '+--');
-assertSum([plant '/Buck Dynamics/capacitor_kcl'], '+--');
+assertSum([plant '/Buck Dynamics/capacitor_kcl'], '+-');
 assertSum([plant '/SAC and Floating DC Link/sac_voltage_drop'], '+-');
 assertSum([plant '/SAC and Floating DC Link/dc_link_kcl'], '+-');
 assertSum([plant '/AFB and Injection Dynamics/Modulation and Bridge/modulation'], '+-');
