@@ -62,21 +62,32 @@ and local Goto/From scope.
 
 ## 3. Signal routing
 
-1. Signal lines shall be orthogonal and use the minimum practical number of
-   bends.
-2. Signal lines shall not pass through blocks, block names, signal labels,
+1. A direct signal connection shall be straight when its ports are aligned.
+   When the ports are not aligned, it may use at most one routing jog: a
+   horizontal-vertical-horizontal path with no more than two 90-degree
+   corners.
+2. U-shaped routes, direction reversals, routes that wrap around a source or
+   destination port, and unnecessary detours are prohibited.
+3. Signal lines shall not pass through blocks, block names, signal labels,
    annotations, or ports unrelated to the connection.
-3. Distinct signals shall not share overlapping line segments. Parallel routes
+4. A routed line shall retain at least one 20-pixel grid unit of clearance from
+   unrelated ports, blocks, labels, and parallel signals.
+5. Distinct signals shall not share overlapping line segments. Parallel routes
    shall retain at least one grid unit of visible separation.
-4. Avoid signal-line crossings. If a crossing would be required, first revise
+6. Avoid signal-line crossings. If a crossing would be required, first revise
    block placement, hierarchy, routing corridors, or the interface structure.
-5. One branching point shall create no more than two sub-branches. Additional
+7. One branching point shall create no more than two sub-branches. Additional
    destinations shall use successive branch points.
-6. All signals crossing a subsystem boundary shall have explicit names.
-7. Connections between structural subsystems shall remain visually apparent.
+8. All signals crossing a subsystem boundary shall have explicit names.
+9. Connections between structural subsystems shall remain visually apparent.
    Feedback-coupled subsystems shall show at least one visible connection in
    each direction.
-8. Pass-through subsystems used only to route unused signals are prohibited.
+10. Pass-through subsystems used only to route unused signals are prohibited.
+
+If a legal straight or one-jog route is not possible, use a local Goto/From
+route inside a leaf layer. At a structural boundary, keep the physical stage
+connection visible and instead reposition ports or blocks, or decompose the
+architecture into another structural layer.
 
 ## 4. Goto/From and buses
 
@@ -130,6 +141,8 @@ and local Goto/From scope.
    positions, port columns, labeled connections, and feedback corridors.
 2. Block and subsystem positions shall be deterministic. Unrestricted
    `autorouting` shall not substitute for a layout design.
+   Generators shall construct direct lines from deterministic port coordinates
+   and explicit straight or one-jog route points.
 3. Generators shall not overwrite a validated revision. A behaviorally changed
    or materially refactored model shall receive a new revision artifact.
 4. The generated `.slx` and its generator source shall both be versioned.
@@ -144,6 +157,9 @@ Objective violations shall fail generation or inspection:
 - overlapping blocks;
 - signal lines passing through unrelated blocks;
 - overlapping signal-line segments;
+- direct routes with more than one jog, non-orthogonal segments, direction
+  reversals, or source/destination-port wrapping;
+- signal routes without the required 20-pixel clearance from unrelated ports;
 - prohibited or nonlocal Goto/From usage;
 - unnamed subsystem-boundary signals;
 - unconnected required ports or blocks;

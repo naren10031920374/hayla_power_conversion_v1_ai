@@ -78,6 +78,10 @@ The plant structural layer shall visibly show:
 - `vInj` from the AFB/injection stage to Output Composition.
 
 Goto/From blocks shall not replace these stage-boundary connections.
+Each visible stage-boundary connection shall be straight or use at most one
+horizontal-vertical-horizontal routing jog. Stage blocks and their ports shall
+be aligned or repositioned to satisfy this rule; a stage signal shall not wrap
+around a subsystem port or be hidden behind routing-only Goto/From blocks.
 
 ## Public signals and logging
 

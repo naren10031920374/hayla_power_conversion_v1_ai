@@ -112,6 +112,38 @@ for s = 1:numel(structuralLayers)
     end
 end
 
+% Every drawable line segment must be orthogonal and contain no more than one
+% horizontal-vertical-horizontal routing jog. This also rejects U-shaped
+% routes and horizontal direction reversals around source/destination ports.
+allLines = find_system(modelName, 'FindAll', 'on', 'Type', 'line');
+for k = 1:numel(allLines)
+    points = reduceRoutePoints(get_param(allLines(k), 'Points'));
+    if size(points, 1) < 2
+        continue;
+    end
+    deltas = diff(points, 1, 1);
+    isHorizontal = deltas(:,2) == 0 & deltas(:,1) ~= 0;
+    isVertical = deltas(:,1) == 0 & deltas(:,2) ~= 0;
+    if any(~(isHorizontal | isVertical))
+        errors(end+1) = "Non-orthogonal signal route in " ...
+            + get_param(allLines(k), 'Parent'); %#ok<AGROW>
+        continue;
+    end
+    directions = repmat('?', 1, size(deltas,1));
+    directions(isHorizontal) = 'H';
+    directions(isVertical) = 'V';
+    legalPattern = strcmp(directions, 'H') || strcmp(directions, 'HVH');
+    if ~legalPattern
+        errors(end+1) = "Signal route exceeds one jog in " ...
+            + get_param(allLines(k), 'Parent'); %#ok<AGROW>
+    end
+    horizontalDeltas = deltas(isHorizontal,1);
+    if any(horizontalDeltas > 0) && any(horizontalDeltas < 0)
+        errors(end+1) = "Signal route reverses direction in " ...
+            + get_param(allLines(k), 'Parent'); %#ok<AGROW>
+    end
+end
+
 if ~strcmp(get_param(modelName, 'SignalLogging'), 'on')
     errors(end+1) = "Model signal logging is disabled.";
 end
@@ -159,4 +191,24 @@ end
 
 function tf = isSubsystemHandle(handle)
 tf = handle ~= -1 && strcmp(get_param(handle, 'BlockType'), 'SubSystem');
+end
+
+function points = reduceRoutePoints(points)
+points = double(points);
+if size(points,1) < 2
+    return;
+end
+points = points([true; any(diff(points,1,1) ~= 0, 2)], :);
+changed = true;
+while changed && size(points,1) > 2
+    first = diff(points(1:end-1,:), 1, 1);
+    second = diff(points(2:end,:), 1, 1);
+    collinear = (first(:,1) == 0 & second(:,1) == 0) | ...
+        (first(:,2) == 0 & second(:,2) == 0);
+    remove = find(collinear, 1, 'first') + 1;
+    changed = ~isempty(remove);
+    if changed
+        points(remove,:) = [];
+    end
+end
 end
