@@ -104,3 +104,23 @@ check applies these duties and disturbances from zero stored energy, allows the
 nonlinear ODEs to approach steady state, and then evaluates the five equilibrium
 residuals. Comparison with PSIM requires a new reference case using the same
 no-local-load architecture.
+
+## Version 0.3 AFB-controller translation
+
+Version 0.3 adds the sampled AFB controller documented in
+`docs/modeling/AFB_CONTROLLER_SPEC.md`. Its values are confirmed as a faithful
+translation of the retained PSIM controller implementation, but this status
+does not promote the corresponding physical plant values from provisional to
+confirmed.
+
+| Quantity | Symbol | Value | Status |
+|---|---:|---:|---|
+| AFB controller sample period | `Ts` | 50 us | Confirmed from PSIM control code |
+| Injection-voltage reference | `vInjRef` | 5 V | Confirmed retained PSIM behavior |
+| Controller duty-normalization voltage | `VdcNom` | 12 V | Confirmed from PSIM control code |
+| Outer proportional gain | `Kp` | 0.653 | Confirmed from PSIM control code |
+| Outer integral gain | `Ki` | 6.3165 | Confirmed from PSIM control code |
+| Inner linear sliding gain | `Kr` | 1.44 | Confirmed from PSIM control code |
+| Inner switching gain | `Ksm` | 2.5 | Confirmed from PSIM control code |
+| Sliding boundary layer | `phi` | 1 | Confirmed from PSIM control code |
+| Sliding integral coefficient | `lambda` | 100 1/s | Confirmed from PSIM control code |

@@ -46,3 +46,31 @@ solver.name = 'ode45';
 solver.relTol = '1e-6';
 solver.absTol = '1e-8';
 solver.maxStep = '1e-5';      % s
+
+% AFB controller translated from Buck_AFB_SAC_v4_0_1.psimsch.
+% These values reproduce the retained PSIM control implementation and are
+% intentionally separate from the provisional physical-plant parameters.
+AFB_CTRL = struct();
+AFB_CTRL.Ts = 50e-6;          % s, 20 kHz controller update
+AFB_CTRL.vInjRef = 5;         % V, retained PSIM reference
+AFB_CTRL.L = 400e-6;          % H, controller model value
+AFB_CTRL.VdcNom = 12;         % V, fixed duty-normalization voltage
+AFB_CTRL.initialIRef = 40;     % A
+AFB_CTRL.initialDuty = 0.5;    % -
+
+AFB_CTRL.outer = struct();
+AFB_CTRL.outer.Kp = 0.653;     % A/V
+AFB_CTRL.outer.Ki = 6.3165;    % A/(V*s)
+AFB_CTRL.outer.ItrimMin = -10; % A
+AFB_CTRL.outer.ItrimMax = 10;  % A
+
+AFB_CTRL.inner = struct();
+AFB_CTRL.inner.Kr = 1.44;      % controller coefficient
+AFB_CTRL.inner.Ksm = 2.5;      % V, switching-control magnitude
+AFB_CTRL.inner.phi = 1;        % A, sliding boundary layer
+AFB_CTRL.inner.lambda = 100;   % 1/s
+AFB_CTRL.inner.Dmin = 0.05;    % -
+AFB_CTRL.inner.Dmax = 0.95;    % -
+AFB_CTRL.inner.Zmax = 0.002;   % A*s
+
+scenario.vInjRef = AFB_CTRL.vInjRef; % V

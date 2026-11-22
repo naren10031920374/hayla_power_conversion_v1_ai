@@ -97,4 +97,8 @@ Do not jump directly to controller design, automated test suites, switching-leve
 
 ## Current stopping point
 
-The current task is nominal plant definition and parameter confirmation. No controller implementation, closed-loop tuning, switching-model comparison, or formal validation campaign is authorized yet.
+The v0.2 open-loop plant is retained as the validated plant baseline. Version
+0.3 may add the exact PSIM-derived AFB outer-voltage PI and inner-current SMC
+documented in `docs/modeling/AFB_CONTROLLER_SPEC.md`. Do not retune that
+controller silently. Interleaved-buck control, switching-model comparison, and
+formal validation remain deferred until the v0.3 AFB-control step is reviewed.

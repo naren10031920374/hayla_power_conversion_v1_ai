@@ -109,3 +109,20 @@ manner as v0.1.
 - All eleven logged trajectories compared against v0.1 under the same scenario.
 - Maximum normalized trajectory difference no greater than `1e-6`.
 - Steady-state residual and PSIM-comparison limits shall remain unchanged.
+
+## Version 0.3 AFB-control extension
+
+Version 0.3 preserves the complete v0.2 plant hierarchy and adds an `AFB
+Controller` root subsystem. Its outer voltage PI and inner current SMC are
+specified in `AFB_CONTROLLER_SPEC.md`. Scenario Inputs no longer supplies a
+constant `dA`; it supplies `vInjRef`, while the buck duty remains open-loop.
+
+The controller receives `iA` and `vInj` from the named plant output bus and
+returns `dA` to the existing plant input. Long return signals may use local
+Goto/From tags at the root because a direct route would violate the mandatory
+one-jog and no-port-wrapping rules. Physical stage coupling inside the Averaged
+Plant remains visible and unchanged.
+
+The controller shall expose complete logged diagnostics while retaining the six
+existing root outputs and eleven plant logs. It shall add no continuous state,
+shall execute at 50 us, and shall remain directly runnable from the editor.
