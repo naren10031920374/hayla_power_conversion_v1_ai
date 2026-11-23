@@ -126,3 +126,31 @@ Plant remains visible and unchanged.
 The controller shall expose complete logged diagnostics while retaining the six
 existing root outputs and eleven plant logs. It shall add no continuous state,
 shall execute at 50 us, and shall remain directly runnable from the editor.
+
+## Version 0.4 buck-control extension
+
+Version 0.4 preserves the complete v0.3 plant and AFB controller and replaces
+the open-loop buck-duty source with a `Buck Controller` root subsystem. Its
+algorithm is specified in `BUCK_CONTROLLER_SPEC.md`.
+
+The controller receives `iB`, `vB`, and `iSAC_in` from the named plant output
+bus. Its PSIM-derived damping measurement shall use the confirmed sensor
+polarity `iSAC_in - iB`; this does not change the physical plant KCL
+`CB*dvB/dt = iB - iSAC_in`. The downstream series-injection `iLoad` signal
+shall not be substituted for `iSAC_in`. Long feedback routes may use root-local
+Goto/From blocks under the same routing exception used by the v0.3 AFB
+controller.
+
+The required controller hierarchy is:
+
+```text
+Buck Controller
+├─ Voltage PI
+├─ Capacitor Current Damping
+└─ Duty Composition and Limiting
+```
+
+The 10 kHz Digital PI is discrete. The 1 kHz first-order damping filter is
+continuous and adds one controller state; the physical plant must retain
+exactly five continuous states. Buck-controller diagnostics shall be logged for
+the complete run, and the model shall remain directly runnable from the editor.

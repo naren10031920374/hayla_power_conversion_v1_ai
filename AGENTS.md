@@ -97,8 +97,9 @@ Do not jump directly to controller design, automated test suites, switching-leve
 
 ## Current stopping point
 
-The v0.2 open-loop plant is retained as the validated plant baseline. Version
-0.3 may add the exact PSIM-derived AFB outer-voltage PI and inner-current SMC
-documented in `docs/modeling/AFB_CONTROLLER_SPEC.md`. Do not retune that
-controller silently. Interleaved-buck control, switching-model comparison, and
-formal validation remain deferred until the v0.3 AFB-control step is reviewed.
+The v0.2 open-loop plant remains the validated plant baseline, and v0.3 retains
+the reviewed PSIM-derived AFB controller. Version 0.4 may add the confirmed
+interleaved-buck voltage controller and capacitor-current damping path
+documented in `docs/modeling/BUCK_CONTROLLER_SPEC.md`. Preserve the v0.3 AFB
+controller without retuning. Switching-model comparison and formal validation
+remain deferred until the v0.4 combined-control step is reviewed.

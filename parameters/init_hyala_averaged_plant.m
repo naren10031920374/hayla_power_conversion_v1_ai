@@ -74,3 +74,29 @@ AFB_CTRL.inner.Dmax = 0.95;    % -
 AFB_CTRL.inner.Zmax = 0.002;   % A*s
 
 scenario.vInjRef = AFB_CTRL.vInjRef; % V
+
+% Interleaved-buck controller translated from the retained PSIM schematic.
+% The Digital PI dialog defines proportional gain K and integral time Ti;
+% therefore Ki = K/Ti for the parallel PI realization used in Simulink.
+BUCK_CTRL = struct();
+BUCK_CTRL.Ts = 100e-6;             % s, 10 kHz digital PI update
+BUCK_CTRL.vBRef = 48;              % V
+BUCK_CTRL.dFeedforward = 0.064;     % -
+BUCK_CTRL.dMin = 0;                % -
+BUCK_CTRL.dMax = 0.12;             % -
+
+BUCK_CTRL.pi = struct();
+BUCK_CTRL.pi.gain = 1e-4;          % 1/V, PSIM Digital PI Gain
+BUCK_CTRL.pi.timeConstant = 0.025; % s, PSIM Digital PI Time Constant
+BUCK_CTRL.pi.Kp = BUCK_CTRL.pi.gain;
+BUCK_CTRL.pi.Ki = BUCK_CTRL.pi.gain/BUCK_CTRL.pi.timeConstant;
+BUCK_CTRL.pi.outputMin = -0.05;    % -
+BUCK_CTRL.pi.outputMax = 0.05;     % -
+
+BUCK_CTRL.damping = struct();
+BUCK_CTRL.damping.factor = 2.5e-4; % duty/A, supplied damping factor
+BUCK_CTRL.damping.filterGain = 1;  % -
+BUCK_CTRL.damping.cutoffHz = 1000; % Hz
+BUCK_CTRL.damping.omegaC = 2*pi*BUCK_CTRL.damping.cutoffHz; % rad/s
+
+scenario.vBRef = BUCK_CTRL.vBRef; % V

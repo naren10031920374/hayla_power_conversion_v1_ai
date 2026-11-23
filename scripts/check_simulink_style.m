@@ -117,9 +117,15 @@ end
 % routes and horizontal direction reversals around source/destination ports.
 allLines = find_system(modelName, 'FindAll', 'on', 'Type', 'line');
 for k = 1:numel(allLines)
+    sourcePortHandle = get_param(allLines(k), 'SrcPortHandle');
     points = reduceRoutePoints(get_param(allLines(k), 'Points'));
     if size(points, 1) < 2
         continue;
+    end
+    isBranchSegment = sourcePortHandle == -1;
+    if sourcePortHandle ~= -1
+        sourcePosition = double(get_param(sourcePortHandle, 'Position'));
+        isBranchSegment = any(points(1,:) ~= sourcePosition);
     end
     deltas = diff(points, 1, 1);
     isHorizontal = deltas(:,2) == 0 & deltas(:,1) ~= 0;
@@ -133,6 +139,13 @@ for k = 1:numel(allLines)
     directions(isHorizontal) = 'H';
     directions(isVertical) = 'V';
     legalPattern = strcmp(directions, 'H') || strcmp(directions, 'HVH');
+    if isBranchSegment
+        % A branch child begins at an existing trunk rather than at a block
+        % source port. Its complete source-to-destination route includes the
+        % parent trunk, so a local V or VH continuation is legal.
+        legalPattern = legalPattern || strcmp(directions, 'V') || ...
+            strcmp(directions, 'VH');
+    end
     if ~legalPattern
         errors(end+1) = "Signal route exceeds one jog in " ...
             + get_param(allLines(k), 'Parent'); %#ok<AGROW>

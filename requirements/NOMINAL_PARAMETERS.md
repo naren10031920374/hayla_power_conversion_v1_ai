@@ -124,3 +124,28 @@ confirmed.
 | Inner switching gain | `Ksm` | 2.5 | Confirmed from PSIM control code |
 | Sliding boundary layer | `phi` | 1 | Confirmed from PSIM control code |
 | Sliding integral coefficient | `lambda` | 100 1/s | Confirmed from PSIM control code |
+
+## Version 0.4 interleaved-buck controller translation
+
+Version 0.4 closes the buck-output-voltage loop while retaining the consolidated
+five-state plant. The three measured phase currents in PSIM are represented by
+their authoritative sum `iB`; `Buck_ILoad` is represented by the reflected SAC
+input current `iSAC_in`, not by the downstream series-injection load input.
+The user confirmed that the PSIM capacitor-current damping measurement has the
+reverse polarity, so the controller uses `iSAC_in - iB` while the physical
+plant KCL remains `CB*dvB/dt = iB - iSAC_in`.
+
+| Quantity | Symbol | Value | Status |
+|---|---:|---:|---|
+| Buck voltage reference | `vBRef` | 48 V | User confirmed from retained PSIM controller |
+| Digital PI sample period | `TsB` | 100 us | Confirmed by the 10 kHz PSIM dialog setting |
+| Digital PI gain | `K` | 0.0001 | Confirmed from PSIM dialog |
+| Digital PI time constant | `Ti` | 0.025 s | Confirmed from PSIM dialog |
+| Parallel proportional gain | `KpB` | 0.0001 | Derived as `K` |
+| Parallel integral gain | `KiB` | 0.004 1/(V*s) | Derived as `K/Ti` |
+| PI correction limits | `uPI,min`, `uPI,max` | -0.05, 0.05 | Confirmed from PSIM dialog |
+| Duty feedforward | `dFF` | 0.064 | User confirmed |
+| Final duty limits | `dB,min`, `dB,max` | 0, 0.12 | User confirmed |
+| Capacitor-current damping factor | `Kd` | 0.00025 | User confirmed |
+| Damping-filter gain | `Gf` | 1 | Confirmed from PSIM dialog |
+| Damping-filter cutoff | `fc` | 1000 Hz | Confirmed from PSIM dialog |
