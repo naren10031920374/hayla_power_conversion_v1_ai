@@ -20,7 +20,27 @@ ring = struct();
 % ---- Ring data. Values marked PROVISIONAL are working assumptions. -------
 ring.N = 3;                          % buses (and ring lines)
 ring.R_line = 0.01;                  % ohm per ring line. PROVISIONAL: Apoorv's 3-bus example value; the real tie is about 1-2 mOhm
-ring.PLoad = [10e3 50e3 90e3];       % W, nominal bus load power. PROVISIONAL: Apoorv's example (10, 50, 90 kW)
+% Load scenario. Chosen with the environment variable RING_SCENARIO so one built
+% model runs every case without being rebuilt (the model only reads ring.* from
+% this file). Variable unset = the example scenario, exactly as before.
+%   Linux:    RING_SCENARIO=routing_55_17_26 matlab -batch "check_three_bus_ring_v0_3"
+%   MATLAB:   setenv('RING_SCENARIO', 'routing_55_17_26')
+scenarioName = getenv('RING_SCENARIO');
+if isempty(scenarioName)
+    scenarioName = 'example_10_50_90';
+end
+switch scenarioName
+    case 'example_10_50_90'
+        scenarioLoads = [10e3 50e3 90e3];   % W. PROVISIONAL: Apoorv's example (10, 50, 90 kW)
+    case 'routing_55_17_26'
+        scenarioLoads = [55e3 17e3 26e3];   % W. Unequal-load routing case at the repo operating point (about 40.4 A per bus)
+    case 'routing_130_40_60'
+        scenarioLoads = [130e3 40e3 60e3];  % W. Unequal-load routing case at a higher level
+    otherwise
+        error('Unknown RING_SCENARIO "%s". Use example_10_50_90, routing_55_17_26 or routing_130_40_60.', scenarioName);
+end
+ring.scenario = scenarioName;
+ring.PLoad = scenarioLoads;          % W, nominal bus load power (PROVISIONAL, see scenario above)
 ring.vInj_base = 7.209;              % V, mean injection level; PSIM reference value already used by v0.1/v0.2
 ring.vB_ref = 48;                    % V, buck output reference (confirmed)
 ring.VBus = P.VBus_nom*ones(1, 3);   % V, buck input voltage per bus (kept as the v0.2 constant disturbance)
@@ -102,7 +122,7 @@ solver.relTol = '1e-6';
 solver.absTol = '1e-8';
 solver.maxStep = '1e-4';              % s
 
-clear thisDir Lring dv xs f J col h xp stepVector iteration busVoltage
+clear thisDir Lring dv xs f J col h xp stepVector iteration busVoltage scenarioName scenarioLoads
 clear iA0 qa qb qc m0 vB0 iSACout0 vDC0 iB0 k
 
 function f = ringNodeResidual(x, Lring, V0, iLoad)

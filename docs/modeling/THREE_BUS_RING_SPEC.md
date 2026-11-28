@@ -118,6 +118,20 @@ Line currents 1>2, 2>3, 3>1: 16.514, 16.514, -33.027 A (33.0 A flows directly 1 
 difference is the 807 V base level (same physics). Held at this point the 15 states
 change by about 1e-12; a zero-energy start settles to the design (largest state error 4e-4 in its own unit).
 
+## Load scenarios (added 2026-11-28)
+
+The built model does not contain the loads. It reads `ring.iBusLoad`, `ring.dB`, `ring.dA` and the initial states `x0b(k)` from `parameters/init_hyala_three_bus_ring.m`, so a new load case needs no rebuild. The case is chosen with the environment variable `RING_SCENARIO` (unset = `example_10_50_90`, identical to v0.3 as released). Each scenario has its own Python reference file, `reference/three_bus_ring_reference_<scenario>.json`, and the check script compares the Simulink design against the matching file.
+
+| Scenario | Loads (kW) | Each source delivers (kW) | Ring flow into each bus (kW, + = receives) | Max line current (A) | Peak source: ring vs alone (kW) | Saving |
+|---|---|---|---|---|---|---|
+| `example_10_50_90` | 10 / 50 / 90 | 50.0 | -40 / 0 / +40 | 33.0 | 50 vs 90 | 44% |
+| `routing_55_17_26` | 55 / 17 / 26 | 32.67 | +22.3 / -15.7 / -6.7 | 15.7 | 32.7 vs 55 | 41% |
+| `routing_130_40_60` | 130 / 40 / 60 | 76.67 | +53.3 / -36.7 / -16.7 | 37.2 | 76.7 vs 130 | 41% |
+
+Saving = 1 - (peak source power with the ring) / (biggest load without the ring). It assumes identical sources, an ideal ring and no losses. Source current at `routing_55_17_26` is about 40.5 A per bus, the operating point the plant was matched to; the example case runs it at about 62 A.
+
+Status: the Python reference results above are computed. The Simulink runs of `routing_55_17_26` and `routing_130_40_60` are pending (see the run log).
+
 ## Parameters and status
 
 | Item | Value | Status |

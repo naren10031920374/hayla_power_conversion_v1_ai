@@ -87,7 +87,12 @@ assert(max(abs(residual(:))) < 1e-2, ...
     'Steady-state residual %.3g exceeds 0.01.', max(abs(residual(:))));
 
 % ---- Cross-check with the Python reference (same equations, scipy) ---------
-referenceFile = fullfile(projectRoot, 'reference', 'three_bus_ring_reference.json');
+if strcmp(ring.scenario, 'example_10_50_90')
+    referenceName = 'three_bus_ring_reference.json';
+else
+    referenceName = ['three_bus_ring_reference_' ring.scenario '.json'];
+end
+referenceFile = fullfile(projectRoot, 'reference', referenceName);
 referenceChecked = false;
 if isfile(referenceFile)
     ref = jsondecode(fileread(referenceFile));
@@ -111,13 +116,33 @@ results.maxRelativeStateDrift = max(stateDrift(:));
 results.maxResidual = max(abs(residual(:)));
 results.referenceChecked = referenceChecked;
 
+% Power actually drawn by each load, power each source delivers, and what the
+% ring moves. Positive ring flow = the bus receives power from the ring.
+loadPower = iBusLoad.*vOut;
+ringFlow = loadPower - nodePower;
+peakSource = max(nodePower);
+peakAlone = max(loadPower);
+results.loadPower = loadPower;
+results.ringFlowIntoBus = ringFlow;
+results.savingPercent = 100*(1 - peakSource/peakAlone);
+
 resultsDir = fullfile(projectRoot, 'results');
 if ~isfolder(resultsDir)
     mkdir(resultsDir);
 end
-save(fullfile(resultsDir, 'three_bus_ring_check_v0_3.mat'), 'results');
+if strcmp(ring.scenario, 'example_10_50_90')
+    resultsName = 'three_bus_ring_check_v0_3.mat';
+else
+    resultsName = ['three_bus_ring_check_v0_3_' ring.scenario '.mat'];
+end
+save(fullfile(resultsDir, resultsName), 'results');
 
 fprintf('SIMULATION_COMPLETE\n');
+fprintf('SCENARIO=%s\n', ring.scenario);
+fprintf('LOAD_POWER_kW=%.4f %.4f %.4f\n', loadPower/1e3);
+fprintf('RING_FLOW_INTO_BUS_kW=%.4f %.4f %.4f\n', ringFlow/1e3);
+fprintf('PEAK_SOURCE_kW=%.4f  PEAK_ALONE_kW=%.4f  SAVING_PERCENT=%.2f\n', ...
+    peakSource/1e3, peakAlone/1e3, results.savingPercent);
 fprintf('VOUT_V=%.6f %.6f %.6f\n', vOut);
 fprintf('INJECTION_OFFSET_V=%.6f %.6f %.6f\n', final(:,5) - mean(final(:,5)));
 fprintf('LINE_CURRENT_A(1>2,2>3,3>1)=%.4f %.4f %.4f\n', iLine);
