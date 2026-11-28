@@ -130,7 +130,19 @@ The built model does not contain the loads. It reads `ring.iBusLoad`, `ring.dB`,
 
 Saving = 1 - (peak source power with the ring) / (biggest load without the ring). It assumes identical sources, an ideal ring and no losses. Source current at `routing_55_17_26` is about 40.5 A per bus, the operating point the plant was matched to; the example case runs it at about 62 A.
 
-Status: the Python reference results above are computed. The Simulink runs of `routing_55_17_26` and `routing_130_40_60` are pending (see the run log).
+Status (2026-11-28, Great Lakes, MATLAB R2025b, jobs 66949382 and 66949384): `routing_55_17_26` and `example_10_50_90` pass inspection and the open-loop check in Simulink and match the Python reference (`PYTHON_REFERENCE_CHECKED=1`). `routing_130_40_60` has a Python reference but has not been run in Simulink.
+
+| Simulink result | `routing_55_17_26` | `example_10_50_90` |
+|---|---|---|
+| Node power per bus (kW) | 32.6667 / 32.6667 / 32.6667 | 50.0000 / 50.0000 / 50.0000 |
+| Ring flow into each bus (kW) | +22.327 / -15.665 / -6.666 | -39.998 / 0.000 / +39.982 |
+| Line currents 1>2, 2>3, 3>1 (A) | -15.689 / 3.716 / 11.973 | 16.514 / 16.514 / -33.027 |
+| Source current per bus (A) | 40.473 / 40.465 / 40.467 | 61.929 / 61.942 / 61.955 |
+| Injection offsets (V) | -0.0922 / +0.0647 / +0.0275 | +0.1651 / 0 / -0.1651 |
+| Saving (peak source vs biggest load drawn) | 40.60% | 44.43% |
+| Max relative state drift | 8.9e-14 | 4.6e-14 |
+
+The model starts at the designed equilibrium, so this check shows the ring and plants hold that point and agree with the reference. The design itself (injection offsets) is solved in `init_hyala_three_bus_ring.m`, not found by the model. Percentages use the load power actually drawn at the bus voltage (constant-current law), so they differ slightly from the nominal 44% and 41%.
 
 ## Parameters and status
 
