@@ -8,7 +8,9 @@ a three-line ring and constant-power bus loads) is checked against this file. It
 EXACTLY the equations in docs/modeling/PLANT_ODE_SPEC.md (per bus) and
 docs/modeling/THREE_BUS_RING_SPEC.md (network). Nothing here changes the plant.
 
-Run:  python three_bus_ring_reference.py          (writes three_bus_ring_reference.json)
+Run:  python three_bus_ring_reference.py                      (example scenario, writes three_bus_ring_reference.json)
+      python three_bus_ring_reference.py routing_55_17_26     (writes three_bus_ring_reference_routing_55_17_26.json)
+The scenario can also be given with the environment variable RING_SCENARIO (same names as init_hyala_three_bus_ring.m).
 Needs numpy and scipy only.
 """
 import json
@@ -30,6 +32,14 @@ RING = dict(
     i48Load=np.zeros(3),               # A, optional local 48 V load, OFF by default
     load_law="constant_current",       # 'constant_current' (default), 'resistive' or 'constant_power'
 )
+
+# Load scenarios (W). Names match init_hyala_three_bus_ring.m.
+SCENARIOS = {
+    "example_10_50_90": [10e3, 50e3, 90e3],
+    "routing_55_17_26": [55e3, 17e3, 26e3],
+    "routing_130_40_60": [130e3, 40e3, 60e3],
+}
+DEFAULT_SCENARIO = "example_10_50_90"
 
 
 def bus_load_current(V, ring=RING):
@@ -164,6 +174,11 @@ def eig_for_law(law):
 
 
 def main():
+    import sys
+    scenario = sys.argv[1] if len(sys.argv) > 1 else (os.environ.get("RING_SCENARIO") or DEFAULT_SCENARIO)
+    if scenario not in SCENARIOS:
+        raise SystemExit("Unknown scenario %r. Use one of: %s" % (scenario, ", ".join(SCENARIOS)))
+    RING["PLoad"] = np.array(SCENARIOS[scenario], float)
     d = design()
     dB = np.array([b["dB"] for b in d["buses"]])
     dA = np.array([b["dA"] for b in d["buses"]])
@@ -183,6 +198,14 @@ def main():
     res["eig_slowest_stable_time_constant_s"] = float(1.0 / abs(max(e.real for e in ev if e.real < -1e-9)))
 
     res["load_law"] = RING["load_law"]
+    res["scenario"] = scenario
+    loadP = d["iBusLoad"] * d["V"]          # W actually drawn by each bus load (constant current)
+    nodeP = d["V"] * d["iSrc"]
+    res["load_power_kW"] = (loadP / 1e3).tolist()
+    res["ring_flow_into_bus_kW"] = ((loadP - nodeP) / 1e3).tolist()     # positive = bus receives from the ring
+    res["peak_source_kW"] = float(nodeP.max() / 1e3)
+    res["peak_alone_kW"] = float(loadP.max() / 1e3)
+    res["saving_percent"] = float(100 * (1 - nodeP.max() / loadP.max()))
     res["stability_by_load_law"] = {law: eig_for_law(law) for law in ("constant_current", "resistive", "constant_power")}
 
     # 3) hold-at-equilibrium run (0.05 s)
@@ -207,10 +230,12 @@ def main():
     res["radau_steps_for_10ms"] = int(len(solr.t))
 
     here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "three_bus_ring_reference.json"), "w") as fh:
+    fname = "three_bus_ring_reference.json" if scenario == DEFAULT_SCENARIO else "three_bus_ring_reference_%s.json" % scenario
+    with open(os.path.join(here, fname), "w") as fh:
         json.dump(res, fh, indent=2)
 
     np.set_printoptions(precision=6, suppress=True, linewidth=120)
+    print("scenario:                   ", scenario, " loads (kW):", RING["PLoad"] / 1e3)
     print("design offsets dv (V):      ", d["dv"])
     print("injection vInj (V):         ", d["vInj"])
     print("bus voltage vOut (V):       ", d["V"])
