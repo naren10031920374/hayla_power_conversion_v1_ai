@@ -38,9 +38,9 @@ and local Goto/From scope.
 
 ## 2. Layout grid and block placement
 
-1. Block positions and sizes shall snap to a 20-pixel grid. Tool-defined compact
-   port icons, such as In Bus Element and Out Bus Element blocks, shall anchor
-   their upper-left position to the grid; their fixed icon size is exempt.
+1. Generated diagrams shall use a consistent alignment rhythm. When Simulink
+   Auto Arrange is the declared layout authority, its positions and block sizes
+   are authoritative and are exempt from a fixed pixel-grid requirement.
 2. Normal processing shall flow from left to right. Parallel calculations shall
    be arranged from top to bottom.
 3. Feedback shall flow from right to left through a clearly reserved upper or
@@ -57,15 +57,16 @@ and local Goto/From scope.
    name. External signal labels shall provide interface readability.
 9. A generated layer should fit within a 1600 by 900 pixel canvas at normal
    zoom. Exceeding this bound produces a decomposition warning.
-10. Automatic arrangement may be used as a diagnostic aid but shall not be the
-    final layout authority. Generated positions must be deterministic.
+10. Simulink Auto Arrange should be the final layout authority for generated
+    diagrams unless a project profile documents a manually maintained layout.
+    Generators shall arrange each completed diagram only after all blocks and
+    port connections for that diagram exist.
 
 ## 3. Signal routing
 
-1. A direct signal connection shall be straight when its ports are aligned.
-   When the ports are not aligned, it may use at most one routing jog: a
-   horizontal-vertical-horizontal path with no more than two 90-degree
-   corners.
+1. A direct signal connection should be straight when its ports are aligned.
+   Other direct connections shall use Simulink orthogonal autorouting. Bend
+   count is a review concern rather than a connection-construction rule.
 2. U-shaped routes, direction reversals, routes that wrap around a source or
    destination port, and unnecessary detours are prohibited.
 3. Signal lines shall not pass through blocks, block names, signal labels,
@@ -84,10 +85,10 @@ and local Goto/From scope.
    each direction.
 10. Pass-through subsystems used only to route unused signals are prohibited.
 
-If a legal straight or one-jog route is not possible, use a local Goto/From
-route inside a leaf layer. At a structural boundary, keep the physical stage
-connection visible and instead reposition ports or blocks, or decompose the
-architecture into another structural layer.
+If Auto Arrange cannot produce a readable direct route, first reduce fanout,
+use a cohesive bus, use a local Goto/From route inside a leaf layer, or split
+the diagram by function. Do not repair the route by deleting it and rebuilding
+it from pixel coordinates.
 
 ## 4. Goto/From and buses
 
@@ -137,29 +138,31 @@ architecture into another structural layer.
 
 ## 7. Generator requirements
 
-1. Model generators shall use reusable helpers for standard block sizes, grid
-   positions, port columns, labeled connections, and feedback corridors.
-2. Block and subsystem positions shall be deterministic. Unrestricted
-   `autorouting` shall not substitute for a layout design.
-   Generators shall construct direct lines from deterministic port coordinates
-   and explicit straight or one-jog route points.
-3. Generators shall not overwrite a validated revision. A behaviorally changed
+1. Model generators shall use reusable helpers for hierarchy, standard block
+   roles, named interfaces, direct port connections, and layout finalization.
+2. Generators shall connect explicit source and destination port handles. They
+   shall not infer connectivity from screen coordinates, and shall not delete
+   and reconstruct connected lines after moving blocks. Simulink autorouting
+   and Auto Arrange shall operate on those existing port connections.
+3. Auto Arrange shall be applied independently at each completed diagram level.
+   Existing validated child models may be excluded when their internal layout
+   is intentionally preserved.
+4. Generators shall not overwrite a validated revision. A behaviorally changed
    or materially refactored model shall receive a new revision artifact.
-4. The generated `.slx` and its generator source shall both be versioned.
-5. Generated caches, compiled artifacts, and simulation results shall remain
+5. The generated `.slx` and its generator source shall both be versioned.
+6. Generated caches, compiled artifacts, and simulation results shall remain
    excluded from version control unless explicitly required as reference data.
 
 ## 8. Verification policy
 
 Objective violations shall fail generation or inspection:
 
-- blocks placed off the required grid;
 - overlapping blocks;
+- dangling line leaves, missing intended destinations, or source-less root
+  lines;
 - signal lines passing through unrelated blocks;
 - overlapping signal-line segments;
-- direct routes with more than one jog, non-orthogonal segments, direction
-  reversals, or source/destination-port wrapping;
-- signal routes without the required 20-pixel clearance from unrelated ports;
+- signal routes through unrelated blocks or ports;
 - prohibited or nonlocal Goto/From usage;
 - unnamed subsystem-boundary signals;
 - unconnected required ports or blocks;

@@ -83,6 +83,14 @@ horizontal-vertical-horizontal routing jog. Stage blocks and their ports shall
 be aligned or repositioned to satisfy this rule; a stage signal shall not wrap
 around a subsystem port or be hidden behind routing-only Goto/From blocks.
 
+For the v0.5 two-bus model and later generated network models, Simulink Auto
+Arrange is the layout authority. Connections shall be created between explicit
+port handles before arrangement. The generator shall not snap blocks after
+connection creation or rebuild lines from pixel coordinates. The one-jog rule
+above remains the visual target for the preserved converter-stage diagrams;
+network diagrams are accepted based on complete connectivity, absence of
+dangling branches and block crossings, and visual review.
+
 ## Public signals and logging
 
 Primary outputs remain explicit:

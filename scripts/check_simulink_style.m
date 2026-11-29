@@ -1,4 +1,4 @@
-function report = check_simulink_style(modelName, structuralLayers)
+function report = check_simulink_style(modelName, structuralLayers, excludedRoots)
 %CHECK_SIMULINK_STYLE Enforce objective generated-model readability rules.
 %
 % report = check_simulink_style(modelName, structuralLayers)
@@ -10,26 +10,15 @@ function report = check_simulink_style(modelName, structuralLayers)
 arguments
     modelName (1,:) char
     structuralLayers cell
+    excludedRoots cell = {}
 end
 
-grid = 20;
 errors = strings(0,1);
 warnings = strings(0,1);
 
-allBlocks = find_system(modelName, 'Type', 'Block');
-for k = 1:numel(allBlocks)
-    position = get_param(allBlocks{k}, 'Position');
-    isToolSizedPort = (position(3)-position(1) == 10) && ...
-        (position(4)-position(2) == 10) && ...
-        any(strcmp(get_param(allBlocks{k}, 'BlockType'), {'Inport', 'Outport'}));
-    if any(mod(position(1:2), grid) ~= 0) || ...
-            (~isToolSizedPort && any(mod(position(3:4), grid) ~= 0))
-        errors(end+1) = "Off-grid block: " + allBlocks{k}; %#ok<AGROW>
-    end
-end
-
 % Detect overlapping block rectangles at every model hierarchy level.
 systems = [{modelName}; find_system(modelName, 'BlockType', 'SubSystem')];
+systems = systems(~isExcludedDescendant(systems, excludedRoots));
 for s = 1:numel(systems)
     children = find_system(systems{s}, 'SearchDepth', 1, 'Type', 'Block');
     children(strcmp(children, systems{s})) = [];
@@ -112,48 +101,47 @@ for s = 1:numel(structuralLayers)
     end
 end
 
-% Every drawable line segment must be orthogonal and contain no more than one
-% horizontal-vertical-horizontal routing jog. This also rejects U-shaped
-% routes and horizontal direction reversals around source/destination ports.
+% Connectivity is checked from the saved Simulink graph. Pixel proximity is
+% never treated as a connection. A line branch is valid only when it ends at a
+% destination port or continues to at least one child branch.
 allLines = find_system(modelName, 'FindAll', 'on', 'Type', 'line');
+allLines = allLines(~isExcludedDescendant(allLines, excludedRoots));
 for k = 1:numel(allLines)
-    sourcePortHandle = get_param(allLines(k), 'SrcPortHandle');
-    points = reduceRoutePoints(get_param(allLines(k), 'Points'));
-    if size(points, 1) < 2
-        continue;
-    end
-    isBranchSegment = sourcePortHandle == -1;
-    if sourcePortHandle ~= -1
-        sourcePosition = double(get_param(sourcePortHandle, 'Position'));
-        isBranchSegment = any(points(1,:) ~= sourcePosition);
-    end
-    deltas = diff(points, 1, 1);
-    isHorizontal = deltas(:,2) == 0 & deltas(:,1) ~= 0;
-    isVertical = deltas(:,1) == 0 & deltas(:,2) ~= 0;
-    if any(~(isHorizontal | isVertical))
-        errors(end+1) = "Non-orthogonal signal route in " ...
-            + get_param(allLines(k), 'Parent'); %#ok<AGROW>
-        continue;
-    end
-    directions = repmat('?', 1, size(deltas,1));
-    directions(isHorizontal) = 'H';
-    directions(isVertical) = 'V';
-    legalPattern = strcmp(directions, 'H') || strcmp(directions, 'HVH');
-    if isBranchSegment
-        % A branch child begins at an existing trunk rather than at a block
-        % source port. Its complete source-to-destination route includes the
-        % parent trunk, so a local V or VH continuation is legal.
-        legalPattern = legalPattern || strcmp(directions, 'V') || ...
-            strcmp(directions, 'VH');
-    end
-    if ~legalPattern
-        errors(end+1) = "Signal route exceeds one jog in " ...
+    source = get_param(allLines(k), 'SrcPortHandle');
+    destinations = get_param(allLines(k), 'DstPortHandle');
+    children = get_param(allLines(k), 'LineChildren');
+    if (isempty(destinations) || all(destinations == -1)) && isempty(children)
+        errors(end+1) = "Dangling line leaf in " ...
             + get_param(allLines(k), 'Parent'); %#ok<AGROW>
     end
-    horizontalDeltas = deltas(isHorizontal,1);
-    if any(horizontalDeltas > 0) && any(horizontalDeltas < 0)
-        errors(end+1) = "Signal route reverses direction in " ...
+    if source == -1 && get_param(allLines(k), 'LineParent') == -1
+        errors(end+1) = "Source-less root line in " ...
             + get_param(allLines(k), 'Parent'); %#ok<AGROW>
+    end
+    crossedBlock = firstCrossedBlock(allLines(k));
+    if strlength(crossedBlock) > 0
+        errors(end+1) = "Signal route crosses unrelated block: " ...
+            + crossedBlock; %#ok<AGROW>
+    end
+end
+
+% Model boundary ports are required interfaces. Their internal signal side
+% must be connected, otherwise the model can appear wired while silently
+% dropping a command or result.
+interfaceBlocks = [find_system(modelName, 'BlockType', 'Inport'); ...
+    find_system(modelName, 'BlockType', 'Outport')];
+interfaceBlocks = interfaceBlocks(~isExcludedDescendant( ...
+    interfaceBlocks, excludedRoots));
+for k = 1:numel(interfaceBlocks)
+    handles = get_param(interfaceBlocks{k}, 'PortHandles');
+    if strcmp(get_param(interfaceBlocks{k}, 'BlockType'), 'Inport')
+        required = handles.Outport;
+    else
+        required = handles.Inport;
+    end
+    if any(arrayfun(@(port) get_param(port, 'Line') == -1, required))
+        errors(end+1) = "Unconnected interface block: " ...
+            + interfaceBlocks{k}; %#ok<AGROW>
     end
 end
 
@@ -206,22 +194,67 @@ function tf = isSubsystemHandle(handle)
 tf = handle ~= -1 && strcmp(get_param(handle, 'BlockType'), 'SubSystem');
 end
 
-function points = reduceRoutePoints(points)
-points = double(points);
+function crossed = firstCrossedBlock(lineHandle)
+crossed = "";
+parent = get_param(lineHandle, 'Parent');
+points = double(get_param(lineHandle, 'Points'));
 if size(points,1) < 2
     return;
 end
-points = points([true; any(diff(points,1,1) ~= 0, 2)], :);
-changed = true;
-while changed && size(points,1) > 2
-    first = diff(points(1:end-1,:), 1, 1);
-    second = diff(points(2:end,:), 1, 1);
-    collinear = (first(:,1) == 0 & second(:,1) == 0) | ...
-        (first(:,2) == 0 & second(:,2) == 0);
-    remove = find(collinear, 1, 'first') + 1;
-    changed = ~isempty(remove);
-    if changed
-        points(remove,:) = [];
+destinations = get_param(lineHandle, 'DstBlockHandle');
+connected = [get_param(lineHandle, 'SrcBlockHandle'); destinations(:)];
+connected = connected(connected ~= -1);
+blocks = find_system(parent, 'SearchDepth', 1, 'Type', 'Block');
+blocks(strcmp(blocks, parent)) = [];
+for b = 1:numel(blocks)
+    blockHandle = getSimulinkBlockHandle(blocks{b});
+    if any(connected == blockHandle)
+        continue;
+    end
+    rectangle = double(get_param(blocks{b}, 'Position'));
+    for p = 1:size(points,1)-1
+        if segmentEntersRectangle(points(p,:), points(p+1,:), rectangle)
+            crossed = string(blocks{b});
+            return;
+        end
+    end
+end
+end
+
+function tf = segmentEntersRectangle(a, b, rectangle)
+% Require entry into the rectangle interior; touching an edge is legal.
+left = rectangle(1) + 1;
+top = rectangle(2) + 1;
+right = rectangle(3) - 1;
+bottom = rectangle(4) - 1;
+if a(2) == b(2)
+    x1 = min(a(1), b(1));
+    x2 = max(a(1), b(1));
+    tf = a(2) > top && a(2) < bottom && x2 > left && x1 < right;
+elseif a(1) == b(1)
+    y1 = min(a(2), b(2));
+    y2 = max(a(2), b(2));
+    tf = a(1) > left && a(1) < right && y2 > top && y1 < bottom;
+else
+    % Auto Arrange should create orthogonal segments. Treat a diagonal whose
+    % bounding box enters a block as an objective collision.
+    tf = max(a(1), b(1)) > left && min(a(1), b(1)) < right && ...
+        max(a(2), b(2)) > top && min(a(2), b(2)) < bottom;
+end
+end
+
+function excluded = isExcludedDescendant(paths, roots)
+excluded = false(size(paths));
+if isnumeric(paths)
+    for k = 1:numel(paths)
+        parent = get_param(paths(k), 'Parent');
+        excluded(k) = any(cellfun(@(root) strcmp(parent, root) || ...
+            startsWith(parent, [root '/']), roots));
+    end
+else
+    for k = 1:numel(roots)
+        excluded = excluded | strcmp(paths, roots{k}) | ...
+            startsWith(paths, [roots{k} '/']);
     end
 end
 end
