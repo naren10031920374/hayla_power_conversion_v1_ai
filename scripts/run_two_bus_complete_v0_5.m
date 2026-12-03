@@ -30,6 +30,7 @@ initFile  = fullfile(projectDir, 'parameters', 'init_two_bus_grid_v0_5.m');
 assert(isfile(modelFile), 'Missing model: %s', modelFile);
 assert(isfile(initFile),  'Missing parameter file: %s', initFile);
 
+load_system('simulink');          % replace_block needs the block library loaded
 try
     load_system(modelFile);
 catch loadError
