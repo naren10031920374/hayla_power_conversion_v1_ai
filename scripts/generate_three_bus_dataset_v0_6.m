@@ -20,7 +20,11 @@ function generate_three_bus_dataset_v0_6(outDir)
 % bus B, BC at bus C. Applied injection = VT (after) - vBus (before).
 %
 % Environment variables (defaults): N_TOTAL=500  EXTRA_STARTS=2  SEED=1
-%   STOP_TIME=0.6. Slurm array variables are read automatically.
+%   STOP_TIME=0.6  SET_MODE=train  ID_PREFIX=(t for train, o for outside).
+%   SET_MODE=outside makes a test set BEYOND the training range: one or two
+%   buses at 100-150 kW (training stops at 100 kW), with the total kept low
+%   enough that no source reaches its 125 A (100 kW) limit.
+%   Slurm array variables are read automatically.
 % Writes rows_task<k>.csv and skipped_task<k>.csv. Look for THREE_BUS_DATASET_DONE.
 
 scriptDir  = fileparts(mfilename('fullpath'));
@@ -42,10 +46,17 @@ seedBase = envNumber('SEED', 1);
 stopTime = envNumber('STOP_TIME', 0.6);
 taskIdx  = envNumber('SLURM_ARRAY_TASK_ID', 1);
 nTasks   = envNumber('SLURM_ARRAY_TASK_COUNT', 1);
+setMode  = lower(strtrim(getenv('SET_MODE')));
+if isempty(setMode), setMode = 'train'; end
+assert(any(strcmp(setMode, {'train', 'outside'})), 'SET_MODE must be train or outside');
+idPrefix = strtrim(getenv('ID_PREFIX'));
+if isempty(idPrefix)
+    if strcmp(setMode, 'outside'), idPrefix = 'o'; else, idPrefix = 't'; end
+end
 nLocal   = floor(nTotal/nTasks) + (taskIdx <= mod(nTotal, nTasks));
 rng(seedBase*1000 + taskIdx, 'twister');
-fprintf('Task %d of %d: %d load settings, %d extra starts each, stop time %.2f s, seed %d\n', ...
-    taskIdx, nTasks, nLocal, nExtra, stopTime, seedBase*1000 + taskIdx);
+fprintf('Task %d of %d: %d load settings, %d extra starts each, stop time %.2f s, seed %d, mode %s, id prefix %s\n', ...
+    taskIdx, nTasks, nLocal, nExtra, stopTime, seedBase*1000 + taskIdx, setMode, idPrefix);
 
 load_system('simulink');
 try
@@ -79,8 +90,12 @@ skipFile = fullfile(outDir, sprintf('skipped_task%d.csv', taskIdx));
 nKept = 0; nSkipped = 0; nRuns = 0;
 timerAll = tic;
 for s = 1:nLocal
-    id = sprintf('t%d_%04d', taskIdx, s);
-    kW = sampleLoads(5, 100);
+    id = sprintf('%s%d_%04d', idPrefix, taskIdx, s);
+    if strcmp(setMode, 'outside')
+        kW = sampleLoadsOutside(150, 285);
+    else
+        kW = sampleLoads(5, 100);
+    end
     timerSetting = tic;
     try
         res = processSetting(ctx, id, kW, nExtra, delta, tol, qRange);
@@ -244,6 +259,22 @@ else
     kW = [5 + 10*rand(), 75 + 25*rand(1, 2)];          % one light, two heavy
     kW = kW(randperm(3));
 end
+end
+
+function kW = sampleLoadsOutside(kHigh, sumMax)
+% Test loads beyond the training range (training stops at 100 kW per bus).
+% One bus is 100-kHigh kW; in 25% of the settings a second bus is too.
+% The three loads add up to at most sumMax kW, so the equal share per source
+% stays under its 100 kW (125 A) limit.
+while true
+    if rand() < 0.25
+        kW = [100 + (kHigh - 100)*rand(1, 2), 5 + 95*rand()];
+    else
+        kW = [100 + (kHigh - 100)*rand(), 5 + 95*rand(1, 2)];
+    end
+    if sum(kW) <= sumMax, break; end
+end
+kW = kW(randperm(3));
 end
 
 function appendCsv(T, file)

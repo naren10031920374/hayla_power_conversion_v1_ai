@@ -13,8 +13,12 @@
 #   N_TOTAL=3 sbatch --array=1-1 scripts/generate_three_bus_dataset_v0_6.sbatch
 #   # 2) the real run, 500 load settings split over 4 tasks (about 2-3 hours):
 #   sbatch scripts/generate_three_bus_dataset_v0_6.sbatch
+#   # 3) test set beyond the training range (loads 100-150 kW), quick test then real:
+#   SET_MODE=outside SEED=2 N_TOTAL=3 sbatch --array=1-1 scripts/generate_three_bus_dataset_v0_6.sbatch
+#   SET_MODE=outside SEED=2 N_TOTAL=100 sbatch scripts/generate_three_bus_dataset_v0_6.sbatch
 #
-# Settings: N_TOTAL (500), EXTRA_STARTS (2), SEED (1), STOP_TIME (0.6)
+# Settings: N_TOTAL (500), EXTRA_STARTS (2), SEED (1), STOP_TIME (0.6),
+#           SET_MODE (train | outside), ID_PREFIX (t for train, o for outside)
 # Writes results/three_bus_dataset_v0_6/job_<id>/ (rows_task*.csv, skipped_task*.csv)
 # ============================================================================
 #SBATCH --job-name=three_bus_data
@@ -45,7 +49,7 @@ git archive "$REF" | tar -x -C "$WORK"
 cp "$PROJ/scripts/generate_three_bus_dataset_v0_6.m" "$WORK/scripts/"
 
 echo "Started: $(date)  Host: $(hostname)  Job: ${SLURM_ARRAY_JOB_ID}  Task: ${SLURM_ARRAY_TASK_ID} of ${SLURM_ARRAY_TASK_COUNT}"
-echo "Model source: $REF  commit $(git rev-parse --short "$REF")  N_TOTAL: ${N_TOTAL:-500}"
+echo "Model source: $REF  commit $(git rev-parse --short "$REF")  N_TOTAL: ${N_TOTAL:-500}  SET_MODE: ${SET_MODE:-train}  SEED: ${SEED:-1}"
 
 cd "$WORK/scripts"
 matlab -batch "generate_three_bus_dataset_v0_6('$OUT')"
