@@ -1,0 +1,86 @@
+{
+ "chosen": {
+  "variant": "diff",
+  "hidden": [
+   16,
+   16
+  ],
+  "seed": 4
+ },
+ "config_summary_val": {
+  "diff (16, 16)": {
+   "mean_val_rmse_mV": 0.2374879568066662,
+   "min": 0.13723294441915407,
+   "max": 0.36498636351315444
+  },
+  "diff (32, 32)": {
+   "mean_val_rmse_mV": 0.33910504019082244,
+   "min": 0.199458509212538,
+   "max": 0.4319805830570549
+  },
+  "diff (64, 64)": {
+   "mean_val_rmse_mV": 1.0725247406272747,
+   "min": 0.84544195831613,
+   "max": 1.5288343685648174
+  }
+ },
+ "training_info": {
+  "best_val_mse_scaled": 1.674122457316725e-06,
+  "best_epoch": 781,
+  "epochs_run": 1082
+ },
+ "validation": {
+  "rows": 601,
+  "settings": 100,
+  "rmse_V": 0.00013723294441915406,
+  "max_abs_err_V": 0.0016676495997278579,
+  "est_spread_mean_A": 0.0028808818217610672,
+  "est_spread_p95_A": 0.006728515400055812,
+  "est_spread_max_A": 0.036986695473231634,
+  "R0_rows": {
+   "est_spread_mean_A": 0.0026413345912726705,
+   "est_spread_max_A": 0.021133908239036714,
+   "no_injection_spread_mean_A": 2.2005393097830783,
+   "no_injection_spread_max_A": 4.6915740203539
+  }
+ },
+ "train": {
+  "rows": 2411,
+  "settings": 400,
+  "rmse_V": 0.00010211768341313961,
+  "max_abs_err_V": 0.0007337772258024788,
+  "est_spread_mean_A": 0.0027369434740960237,
+  "est_spread_p95_A": 0.008700547100900735,
+  "est_spread_max_A": 0.022271977670499155,
+  "R0_rows": {
+   "est_spread_mean_A": 0.0025540473777102067,
+   "est_spread_max_A": 0.022271977670499155,
+   "no_injection_spread_mean_A": 2.2959130297434105,
+   "no_injection_spread_max_A": 4.6438751198999
+  }
+ },
+ "beyond_range_test": {
+  "rows": 557,
+  "settings": 93,
+  "rmse_V": 0.000747963888553532,
+  "max_abs_err_V": 0.00736652771683155,
+  "est_spread_mean_A": 0.010082575077092034,
+  "est_spread_p95_A": 0.04305337403093834,
+  "est_spread_max_A": 0.14785141646621014,
+  "R0_rows": {
+   "est_spread_mean_A": 0.010324440626963024,
+   "est_spread_max_A": 0.13236831037053776,
+   "no_injection_spread_mean_A": 4.34422378417011,
+   "no_injection_spread_max_A": 6.78895247634044
+  }
+ },
+ "dropped_settings_test": [
+  "o1_0010",
+  "o1_0024",
+  "o3_0020",
+  "o4_0003",
+  "o4_0016",
+  "o4_0021",
+  "o4_0024"
+ ]
+}
