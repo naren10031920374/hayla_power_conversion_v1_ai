@@ -26,3 +26,8 @@ Choosing: configurations were compared by mean validation RMSE only. The
 beyond-range test set was never used to choose. The estimated source spread
 uses the Simulink-measured sensitivities of each setting (runs R0, R1, R2); it
 is an estimate. The real check is the Simulink closed loop.
+
+Noise test (step 1, offline, version A unchanged)
+- noise_sweep_version_a.py   adds fixed sensor error or random jitter to the 12 readings and
+                             estimates the gap. Run: `python noise_sweep_version_a.py`
+                             (needs matplotlib; writes to results/noise/, not committed)
