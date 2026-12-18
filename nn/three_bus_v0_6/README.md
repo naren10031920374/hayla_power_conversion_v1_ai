@@ -31,3 +31,10 @@ Noise test (step 1, offline, version A unchanged)
 - noise_sweep_version_a.py   adds fixed sensor error or random jitter to the 12 readings and
                              estimates the gap. Run: `python noise_sweep_version_a.py`
                              (needs matplotlib; writes to results/noise/, not committed)
+
+Version B (step 2 of the noise work)
+- train_version_b.py         version B = A's 12 inputs + 3 source currents (15-16-16-2), trained on
+                             perfect and on noisy readings, with comparison networks.
+                             Run: `python train_version_b.py` (writes to results/version_b/)
+- weights/nn_weights_version_b_noisy.json / _clean.json, weights/results_version_b.json
+  Offline estimates only; not yet run in the Simulink closed loop.
