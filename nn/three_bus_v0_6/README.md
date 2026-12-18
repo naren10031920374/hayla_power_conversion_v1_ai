@@ -38,3 +38,9 @@ Version B (step 2 of the noise work)
                              Run: `python train_version_b.py` (writes to results/version_b/)
 - weights/nn_weights_version_b_noisy.json / _clean.json, weights/results_version_b.json
   Offline estimates only; not yet run in the Simulink closed loop.
+
+Noise test in the Simulink closed loop (step 3)
+- ../../scripts/run_three_bus_nn_closed_loop_noise_v0_6.m / .sbatch   same repeated-run loop as the
+  version A test, but the network reads noisy sensor values (fixed gain error up to 0.5 % per sensor
+  plus jitter). The logged spread is the true one. In-range loads only. ARM=b_noisy | b_clean | a_clean
+  picks the network; the same loads and sensor errors are used for every arm.
