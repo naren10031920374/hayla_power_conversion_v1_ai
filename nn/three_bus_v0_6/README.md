@@ -73,3 +73,6 @@ Simulink runs after the sensor sweeps (step 6)
                               self-check for the noisy version A. ARM=a_noisy added to the .sbatch.
   Arms: a_noisy (standard error); b_noisy with the current sensors at 1 % + 0.5 A and at 2 % + 1 A, voltages 0.5 %.
   Offline estimates for B: 0.042 A and 0.083 A (A: 0.045 and 0.089), against about 2.5 A with no injection.
+- weights/results_simulink_noise_step6.json   Simulink closed-loop results of these arms (50 settings, 3 steps), with the
+                              Step 3 arms b_noisy and a_clean for comparison. Mean gap over steps 1 to 3: A noisy 0.0240 A,
+                              B noisy 0.0216 A, B at 1 % + 0.5 A 0.041 A, B at 2 % + 1 A 0.082 A (no injection 2.53 A).

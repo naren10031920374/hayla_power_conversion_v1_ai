@@ -1,0 +1,178 @@
+{
+ "a_noisy": {
+  "label": "A noisy, 0.5 % + 0.27 A",
+  "settings": 50,
+  "step0": {
+   "mean": 2.5259,
+   "median": 2.8069,
+   "p95": 4.3646,
+   "max": 4.527,
+   "n_le_0.05": 0
+  },
+  "step1": {
+   "mean": 0.0228,
+   "median": 0.0207,
+   "p95": 0.0467,
+   "max": 0.0544,
+   "n_le_0.05": 49
+  },
+  "step2": {
+   "mean": 0.0244,
+   "median": 0.023,
+   "p95": 0.045,
+   "max": 0.0796,
+   "n_le_0.05": 48
+  },
+  "step3": {
+   "mean": 0.0249,
+   "median": 0.0238,
+   "p95": 0.0529,
+   "max": 0.0706,
+   "n_le_0.05": 46
+  },
+  "max_source_peak_A": 121.1,
+  "any_saturated": 0,
+  "mean_steps_1_to_3": 0.024
+ },
+ "b_noisy": {
+  "label": "B noisy, 0.5 % + 0.27 A (Step 3)",
+  "settings": 50,
+  "step0": {
+   "mean": 2.5259,
+   "median": 2.8069,
+   "p95": 4.3646,
+   "max": 4.527,
+   "n_le_0.05": 0
+  },
+  "step1": {
+   "mean": 0.0214,
+   "median": 0.0211,
+   "p95": 0.0372,
+   "max": 0.0511,
+   "n_le_0.05": 49
+  },
+  "step2": {
+   "mean": 0.0208,
+   "median": 0.0196,
+   "p95": 0.0374,
+   "max": 0.0465,
+   "n_le_0.05": 50
+  },
+  "step3": {
+   "mean": 0.0226,
+   "median": 0.0197,
+   "p95": 0.0456,
+   "max": 0.0568,
+   "n_le_0.05": 48
+  },
+  "max_source_peak_A": 121.1,
+  "any_saturated": 0,
+  "mean_steps_1_to_3": 0.0216
+ },
+ "b_noisy_worse1": {
+  "label": "B noisy, 1 % + 0.5 A",
+  "settings": 50,
+  "step0": {
+   "mean": 2.5259,
+   "median": 2.8069,
+   "p95": 4.3646,
+   "max": 4.527,
+   "n_le_0.05": 0
+  },
+  "step1": {
+   "mean": 0.0405,
+   "median": 0.0406,
+   "p95": 0.0748,
+   "max": 0.0938,
+   "n_le_0.05": 35
+  },
+  "step2": {
+   "mean": 0.0395,
+   "median": 0.0388,
+   "p95": 0.0719,
+   "max": 0.0895,
+   "n_le_0.05": 35
+  },
+  "step3": {
+   "mean": 0.0429,
+   "median": 0.0386,
+   "p95": 0.0831,
+   "max": 0.1079,
+   "n_le_0.05": 37
+  },
+  "max_source_peak_A": 121.1,
+  "any_saturated": 0,
+  "mean_steps_1_to_3": 0.041
+ },
+ "b_noisy_worse2": {
+  "label": "B noisy, 2 % + 1 A",
+  "settings": 50,
+  "step0": {
+   "mean": 2.5259,
+   "median": 2.8069,
+   "p95": 4.3646,
+   "max": 4.527,
+   "n_le_0.05": 0
+  },
+  "step1": {
+   "mean": 0.0806,
+   "median": 0.08,
+   "p95": 0.1532,
+   "max": 0.1844,
+   "n_le_0.05": 14
+  },
+  "step2": {
+   "mean": 0.0791,
+   "median": 0.0801,
+   "p95": 0.1452,
+   "max": 0.1759,
+   "n_le_0.05": 11
+  },
+  "step3": {
+   "mean": 0.0857,
+   "median": 0.0792,
+   "p95": 0.165,
+   "max": 0.2149,
+   "n_le_0.05": 9
+  },
+  "max_source_peak_A": 121.1,
+  "any_saturated": 0,
+  "mean_steps_1_to_3": 0.0818
+ },
+ "a_clean": {
+  "label": "A clean, 0.5 % + 0.27 A (Step 3)",
+  "settings": 50,
+  "step0": {
+   "mean": 2.5259,
+   "median": 2.8069,
+   "p95": 4.3646,
+   "max": 4.527,
+   "n_le_0.05": 0
+  },
+  "step1": {
+   "mean": 4.2665,
+   "median": 3.0848,
+   "p95": 11.7391,
+   "max": 16.9725,
+   "n_le_0.05": 0
+  },
+  "step2": {
+   "mean": 4.2509,
+   "median": 3.0043,
+   "p95": 11.9057,
+   "max": 17.0552,
+   "n_le_0.05": 1
+  },
+  "step3": {
+   "mean": 4.315,
+   "median": 3.2126,
+   "p95": 11.9454,
+   "max": 16.9986,
+   "n_le_0.05": 0
+  },
+  "max_source_peak_A": 121.1,
+  "any_saturated": 0,
+  "mean_steps_1_to_3": 4.2775
+ },
+ "_note": "Simulink closed loop, v0.6 model, 50 in-range load settings, 3 NN steps, same loads and same sensor-error pattern in every arm (SEED 3). spread = max minus min source current, last 50 ms (true values). Sensor error sizes are assumptions, not Hayla numbers. Offline estimates: A noisy 0.0238, B noisy 0.0215, B at 1 %+0.5 A 0.042, B at 2 %+1 A 0.083 A."
+}
