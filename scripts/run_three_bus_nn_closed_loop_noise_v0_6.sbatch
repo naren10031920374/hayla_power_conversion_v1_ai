@@ -20,9 +20,9 @@
 #   ARM=a_clean sbatch scripts/run_three_bus_nn_closed_loop_noise_v0_6.sbatch   # version A, no noise training
 #   ARM=b_clean sbatch scripts/run_three_bus_nn_closed_loop_noise_v0_6.sbatch   # version B, no noise training
 #
-# ARM picks the network: b_noisy (default), b_clean, a_clean.
+# ARM picks the network: b_noisy (default), b_clean, a_clean, a_noisy.
 # Settings: N_IN (50) per task, STEPS (3), SEED (3), STOP_TIME (0.6),
-#           NOISE_FIXED (0.005), JIT_A (0.27), JIT_V (0.1); all three noise
+#           NOISE_FIXED (0.005), NOISE_FIXED_V (= NOISE_FIXED), JIT_A (0.27), JIT_V (0.1); all noise
 #           values 0 = perfect sensors.
 # Writes results/three_bus_nn_closed_loop_noise_v0_6/job_<id>/nn_closed_loop_noise_<ARM>_task*.csv
 # ============================================================================
@@ -52,7 +52,8 @@ case "$ARM" in
     b_noisy) NNF=nn_weights_version_b_noisy.json ;;
     b_clean) NNF=nn_weights_version_b_clean.json ;;
     a_clean) NNF=nn_weights_version_a.json ;;
-    *) echo "Unknown ARM '$ARM' (use b_noisy, b_clean or a_clean)"; exit 1 ;;
+    a_noisy) NNF=nn_weights_version_a_noisy.json ;;
+    *) echo "Unknown ARM '$ARM' (use b_noisy, b_clean, a_clean or a_noisy)"; exit 1 ;;
 esac
 export NN_JSON="$PROJ/nn/three_bus_v0_6/weights/$NNF"
 [ -f "$NN_JSON" ] || { echo "Missing $NN_JSON. Run: git pull"; exit 1; }

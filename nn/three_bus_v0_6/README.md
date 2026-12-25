@@ -63,3 +63,13 @@ Current-sensor sweep (step 5, offline)
                              (writes to results/current_sensor_sweep/)
 - weights/results_current_sensor_sweep.json   results of that run
   Offline estimates only; not run in Simulink. The error sizes are assumptions, not Hayla numbers.
+
+Simulink runs after the sensor sweeps (step 6)
+- export_version_a_noisy.py   trains version A on noisy readings (same recipe and seeds as train_version_b.py,
+                              mean gap 0.0238 A at 0.5 % + jitter) and writes weights/nn_weights_version_a_noisy.json.
+                              Run: `python export_version_a_noisy.py`
+- ../../scripts/run_three_bus_nn_closed_loop_noise_v0_6.m  two additions: NOISE_FIXED_V (fixed error of the voltage
+                              sensors on its own, default = NOISE_FIXED, so the older runs are unchanged) and the
+                              self-check for the noisy version A. ARM=a_noisy added to the .sbatch.
+  Arms: a_noisy (standard error); b_noisy with the current sensors at 1 % + 0.5 A and at 2 % + 1 A, voltages 0.5 %.
+  Offline estimates for B: 0.042 A and 0.083 A (A: 0.045 and 0.089), against about 2.5 A with no injection.

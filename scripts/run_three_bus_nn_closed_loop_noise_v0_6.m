@@ -24,8 +24,12 @@ function run_three_bus_nn_closed_loop_noise_v0_6(outDir)
 % Environment variables (defaults):
 %   N_IN=10 (settings PER TASK)  STEPS=3  SEED=3  STOP_TIME=0.6
 %   NOISE_FIXED=0.005  JIT_A=0.27  JIT_V=0.1   (all 0 = perfect sensors)
+%   NOISE_FIXED_V=<same as NOISE_FIXED>  fixed gain error of the VOLTAGE sensors only.
+%      Leave it out and every sensor gets NOISE_FIXED (the step 3 behaviour). Set it
+%      (e.g. 0.005) to raise the error on the current sensors only, as in the
+%      current-sensor sweep (current_sensor_sweep.py).
 %   NN_JSON=<path to nn_weights_version_b_noisy.json>
-%   RUN_TAG=b_noisy   (used in the CSV file name)
+%   RUN_TAG=b_noisy   (used in the CSV file name; the file name must differ for every run)
 % Writes nn_closed_loop_noise_<RUN_TAG>_task<k>.csv. Look for THREE_BUS_NN_NOISE_DONE.
 
 scriptDir  = fileparts(mfilename('fullpath'));
@@ -42,6 +46,7 @@ stopTime = envNumber('STOP_TIME', 0.6);
 fixedErr = envNumber('NOISE_FIXED', 0.005);
 jitA     = envNumber('JIT_A', 0.27);
 jitV     = envNumber('JIT_V', 0.1);
+fixedErrV = envNumber('NOISE_FIXED_V', fixedErr);          % voltage sensors; default = same as currents
 taskIdx  = envNumber('SLURM_ARRAY_TASK_ID', 1);
 nTasks   = envNumber('SLURM_ARRAY_TASK_COUNT', 1);
 tag      = getenv('RUN_TAG');
@@ -55,8 +60,8 @@ rng(seedBase*1000 + taskIdx, 'twister');                          % loads
 noiseStream = RandStream('twister', 'Seed', seedBase*1000 + taskIdx + 500000);   % sensor errors
 fprintf('Task %d of %d: %d in-range settings, %d NN steps, stop time %.2f s, seed %d\n', ...
     taskIdx, nTasks, nIn, nSteps, stopTime, seedBase*1000 + taskIdx);
-fprintf('Arm %s. Sensor error: fixed +/-%.3f %% of reading, jitter %.3f A on currents, %.3f V on voltages\n', ...
-    tag, 100*fixedErr, jitA, jitV);
+fprintf('Arm %s. Sensor error: currents fixed +/-%.3f %% of reading + jitter %.3f A; voltages fixed +/-%.3f %% + jitter %.3f V\n', ...
+    tag, 100*fixedErr, jitA, 100*fixedErrV, jitV);
 
 net = jsondecode(fileread(nnFile));
 nInputs = numel(net.x_mean);
@@ -111,7 +116,7 @@ for s = 1:nIn
         spreads(s, 1) = r.spread;
         flagged(s) = ~r.settled || r.saturated;
         for k = 1:nSteps
-            x = noisyInputs(r, iLoad, gainU, noiseStream, fixedErr, jitA, jitV, nInputs);
+            x = noisyInputs(r, iLoad, gainU, noiseStream, fixedErr, fixedErrV, jitA, jitV, nInputs);
             seen = x(10:12);                         % the (VT - vBus) the NN was shown
             q = nnPredict(net, x);
             q = max(min(q, 5), -5);                  % the model accepts +/-5 V
@@ -144,15 +149,15 @@ fprintf('\nSimulation runs %d, total %.1f min\n', nRuns, toc(timerAll)/60);
 fprintf('THREE_BUS_NN_NOISE_DONE\n');
 end
 
-function x = noisyInputs(r, iLoad, gainU, ns, fixedErr, jitA, jitV, nInputs)
+function x = noisyInputs(r, iLoad, gainU, ns, fixedErr, fixedErrV, jitA, jitV, nInputs)
 % The NN input row built from NOISY readings of the run r.
 % Reading = true*(1 + fixed*u) + jitter*z.
-rd = @(v, row, jit) v(:).*(1 + fixedErr*gainU(row, :)') + jit*randn(ns, 3, 1);
-iL = rd(iLoad, 1, jitA);
-iT = rd(r.tie, 2, jitA);
-vB = rd(r.vBus, 3, jitV);
-vT = rd(r.VT, 4, jitV);
-iS = rd(r.iS, 5, jitA);          % always drawn, so a 12-input arm sees the same errors
+rd = @(v, row, fx, jit) v(:).*(1 + fx*gainU(row, :)') + jit*randn(ns, 3, 1);
+iL = rd(iLoad, 1, fixedErr, jitA);
+iT = rd(r.tie, 2, fixedErr, jitA);
+vB = rd(r.vBus, 3, fixedErrV, jitV);
+vT = rd(r.VT, 4, fixedErrV, jitV);
+iS = rd(r.iS, 5, fixedErr, jitA);          % always drawn, so a 12-input arm sees the same errors
 x = [iL; iT; vB; vT - vB];
 if nInputs == 15
     x = [x; iS];
@@ -164,7 +169,11 @@ function checkNet(net)
 x12 = [22.4444643392482; 128.403411770926; 69.270588961766; 32.6580991598047; -19.2734266202513; 13.3846725395534; 794.51310178314; 793.873950537776; 793.9830096745; -0.2378066022560006; 0.07477248776308443; 0.15844967049008574];
 if numel(net.x_mean) == 12
     x = x12;
-    qExpected = [0.16965764922069332; -0.18371429631740696; 0.014056647096713643];
+    if contains(lower(net.description), 'noisy')
+        qExpected = [0.16964874698510402; -0.18341777141142057; 0.013769024426316556];
+    else
+        qExpected = [0.16965764922069332; -0.18371429631740696; 0.014056647096713643];
+    end
 else
     x = [x12; 40.1; 41.2; 39.7];
     if contains(lower(net.description), 'noisy')
