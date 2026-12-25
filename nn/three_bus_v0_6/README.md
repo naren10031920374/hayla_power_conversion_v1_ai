@@ -44,3 +44,13 @@ Noise test in the Simulink closed loop (step 3)
   version A test, but the network reads noisy sensor values (fixed gain error up to 0.5 % per sensor
   plus jitter). The logged spread is the true one. In-range loads only. ARM=b_noisy | b_clean | a_clean
   picks the network; the same loads and sensor errors are used for every arm.
+
+Direct injection reading (step 4, offline)
+- train_version_c.py         versions A and B with the injection voltage read directly (as the Hayla team
+                             described: differential signal, +/-14 V, 0.5 %, 16 bit) in place of the
+                             "voltage after minus before" computed from two 800 V readings. Both readings of
+                             the 0.5 % are tested: of the reading (R) and of the 14 V full scale (F, 0.07 V).
+                             Trained on noisy readings only. Run: `python train_version_c.py`
+                             (writes to results/version_c/)
+- weights/results_version_c.json   results of that run
+  Offline estimates only; not run in Simulink.

@@ -1,0 +1,338 @@
+{
+ "A_diff": {
+  "seed": 2,
+  "best_epoch": 714,
+  "parameters": 514,
+  "tests": {
+   "perfect sensors": {
+    "mean_A": 0.004156904566095373,
+    "p95_A": 0.010759310922509258,
+    "max_A": 0.02657501190931555,
+    "first_step_mean_A": 0.002479854232310128,
+    "later_rows_mean_A": 0.004491645151681251
+   },
+   "injection 0.5 % of reading, jitter 0.1 V": {
+    "mean_A": 0.023759022831653726,
+    "p95_A": 0.04688049534736788,
+    "max_A": 0.1593296386918155,
+    "first_step_mean_A": 0.02349559646747665,
+    "later_rows_mean_A": 0.023811602944263925
+   },
+   "injection 0.5 % of full scale, jitter 0.1 V": {
+    "mean_A": 0.023759022831653726,
+    "p95_A": 0.04688049534736788,
+    "max_A": 0.1593296386918155,
+    "first_step_mean_A": 0.02349559646747665,
+    "later_rows_mean_A": 0.023811602944263925
+   },
+   "injection 0.5 % of reading, jitter 0.02 V": {
+    "mean_A": 0.023759022831653726,
+    "p95_A": 0.04688049534736788,
+    "max_A": 0.1593296386918155,
+    "first_step_mean_A": 0.02349559646747665,
+    "later_rows_mean_A": 0.023811602944263925
+   },
+   "injection 0.5 % of full scale, jitter 0.02 V": {
+    "mean_A": 0.023759022831653726,
+    "p95_A": 0.04688049534736788,
+    "max_A": 0.1593296386918155,
+    "first_step_mean_A": 0.02349559646747665,
+    "later_rows_mean_A": 0.023811602944263925
+   },
+   "double error, of reading (1 % / jitter 0.1 V)": {
+    "mean_A": 0.03549631667770267,
+    "p95_A": 0.07032555605946197,
+    "max_A": 1.0397272576563097,
+    "first_step_mean_A": 0.03548895019927186,
+    "later_rows_mean_A": 0.03549778703267889
+   },
+   "double error, of full scale (0.14 V / jitter 0.1 V)": {
+    "mean_A": 0.03549631667770267,
+    "p95_A": 0.07032555605946197,
+    "max_A": 1.0397272576563097,
+    "first_step_mean_A": 0.03548895019927186,
+    "later_rows_mean_A": 0.03549778703267889
+   }
+  }
+ },
+ "B_diff": {
+  "seed": 3,
+  "best_epoch": 1007,
+  "parameters": 562,
+  "tests": {
+   "perfect sensors": {
+    "mean_A": 0.0030290416021712075,
+    "p95_A": 0.007012621549108644,
+    "max_A": 0.022003031833889963,
+    "first_step_mean_A": 0.0028126100080725002,
+    "later_rows_mean_A": 0.003072241521152985
+   },
+   "injection 0.5 % of reading, jitter 0.1 V": {
+    "mean_A": 0.021450434926804127,
+    "p95_A": 0.04238538251628476,
+    "max_A": 0.08972907330671376,
+    "first_step_mean_A": 0.021387435144389733,
+    "later_rows_mean_A": 0.021463009733673273
+   },
+   "injection 0.5 % of full scale, jitter 0.1 V": {
+    "mean_A": 0.021450434926804127,
+    "p95_A": 0.04238538251628476,
+    "max_A": 0.08972907330671376,
+    "first_step_mean_A": 0.021387435144389733,
+    "later_rows_mean_A": 0.021463009733673273
+   },
+   "injection 0.5 % of reading, jitter 0.02 V": {
+    "mean_A": 0.021450434926804127,
+    "p95_A": 0.04238538251628476,
+    "max_A": 0.08972907330671376,
+    "first_step_mean_A": 0.021387435144389733,
+    "later_rows_mean_A": 0.021463009733673273
+   },
+   "injection 0.5 % of full scale, jitter 0.02 V": {
+    "mean_A": 0.021450434926804127,
+    "p95_A": 0.04238538251628476,
+    "max_A": 0.08972907330671376,
+    "first_step_mean_A": 0.021387435144389733,
+    "later_rows_mean_A": 0.021463009733673273
+   },
+   "double error, of reading (1 % / jitter 0.1 V)": {
+    "mean_A": 0.029071547961688537,
+    "p95_A": 0.05823500040931577,
+    "max_A": 0.14624644423009414,
+    "first_step_mean_A": 0.02902644644117205,
+    "later_rows_mean_A": 0.029080550261192828
+   },
+   "double error, of full scale (0.14 V / jitter 0.1 V)": {
+    "mean_A": 0.029071547961688537,
+    "p95_A": 0.05823500040931577,
+    "max_A": 0.14624644423009414,
+    "first_step_mean_A": 0.02902644644117205,
+    "later_rows_mean_A": 0.029080550261192828
+   }
+  }
+ },
+ "A_inj R": {
+  "seed": 1,
+  "best_epoch": 660,
+  "parameters": 514,
+  "tests": {
+   "perfect sensors": {
+    "mean_A": 0.004407835715690449,
+    "p95_A": 0.010685936188508549,
+    "max_A": 0.02937192993644544,
+    "first_step_mean_A": 0.00285348537093526,
+    "later_rows_mean_A": 0.004718085285501864
+   },
+   "injection 0.5 % of reading, jitter 0.1 V": {
+    "mean_A": 0.023418338773656972,
+    "p95_A": 0.04599381229591301,
+    "max_A": 0.16512939708953667,
+    "first_step_mean_A": 0.023210237744122345,
+    "later_rows_mean_A": 0.023459875905300614
+   },
+   "injection 0.5 % of full scale, jitter 0.1 V": {
+    "mean_A": 0.02358300276132541,
+    "p95_A": 0.046355271526834926,
+    "max_A": 0.18316653017110696,
+    "first_step_mean_A": 0.023368089646839896,
+    "later_rows_mean_A": 0.023625899590564034
+   },
+   "injection 0.5 % of reading, jitter 0.02 V": {
+    "mean_A": 0.022560900945196475,
+    "p95_A": 0.04439385375907711,
+    "max_A": 0.1244503819506022,
+    "first_step_mean_A": 0.02231668051012268,
+    "later_rows_mean_A": 0.022609647539023576
+   },
+   "injection 0.5 % of full scale, jitter 0.02 V": {
+    "mean_A": 0.022719019693260244,
+    "p95_A": 0.04463395012700637,
+    "max_A": 0.1392160462812413,
+    "first_step_mean_A": 0.022490689682396398,
+    "later_rows_mean_A": 0.02276459454572808
+   },
+   "double error, of reading (1 % / jitter 0.1 V)": {
+    "mean_A": 0.03327890126607233,
+    "p95_A": 0.06583332235313577,
+    "max_A": 0.2679938650846765,
+    "first_step_mean_A": 0.03335324146699758,
+    "later_rows_mean_A": 0.0332640629026142
+   },
+   "double error, of full scale (0.14 V / jitter 0.1 V)": {
+    "mean_A": 0.03374013345021242,
+    "p95_A": 0.06685342571933785,
+    "max_A": 0.29746389065876144,
+    "first_step_mean_A": 0.033860487667798096,
+    "later_rows_mean_A": 0.03371611065229113
+   }
+  }
+ },
+ "B_inj R": {
+  "seed": 4,
+  "best_epoch": 767,
+  "parameters": 562,
+  "tests": {
+   "perfect sensors": {
+    "mean_A": 0.0033157769672135066,
+    "p95_A": 0.008944147450961282,
+    "max_A": 0.021350344427787604,
+    "first_step_mean_A": 0.0030929039204269414,
+    "later_rows_mean_A": 0.0033602626052946574
+   },
+   "injection 0.5 % of reading, jitter 0.1 V": {
+    "mean_A": 0.021249304238677665,
+    "p95_A": 0.04209422276491919,
+    "max_A": 0.08459295853728577,
+    "first_step_mean_A": 0.021309833260433713,
+    "later_rows_mean_A": 0.02123722259760859
+   },
+   "injection 0.5 % of full scale, jitter 0.1 V": {
+    "mean_A": 0.021264092554052004,
+    "p95_A": 0.042111395978018246,
+    "max_A": 0.08598577553686937,
+    "first_step_mean_A": 0.021319296537798352,
+    "later_rows_mean_A": 0.0212530737948212
+   },
+   "injection 0.5 % of reading, jitter 0.02 V": {
+    "mean_A": 0.02116721722135122,
+    "p95_A": 0.04193466864829389,
+    "max_A": 0.08446723623727337,
+    "first_step_mean_A": 0.021223355914911445,
+    "later_rows_mean_A": 0.02115601189329529
+   },
+   "injection 0.5 % of full scale, jitter 0.02 V": {
+    "mean_A": 0.021181995731239463,
+    "p95_A": 0.04203405958844114,
+    "max_A": 0.08326916388570282,
+    "first_step_mean_A": 0.02123033874738501,
+    "later_rows_mean_A": 0.02117234642661959
+   },
+   "double error, of reading (1 % / jitter 0.1 V)": {
+    "mean_A": 0.028512168378528078,
+    "p95_A": 0.05696256767282292,
+    "max_A": 0.11453736599987963,
+    "first_step_mean_A": 0.028641688181569692,
+    "later_rows_mean_A": 0.02848631612243195
+   },
+   "double error, of full scale (0.14 V / jitter 0.1 V)": {
+    "mean_A": 0.028562009818835724,
+    "p95_A": 0.057047030660625705,
+    "max_A": 0.1137932808707518,
+    "first_step_mean_A": 0.02868178738671045,
+    "later_rows_mean_A": 0.028538102120657136
+   }
+  }
+ },
+ "A_inj F": {
+  "seed": 0,
+  "best_epoch": 714,
+  "parameters": 514,
+  "tests": {
+   "perfect sensors": {
+    "mean_A": 0.004348977228833053,
+    "p95_A": 0.010959309016733698,
+    "max_A": 0.029534730173395474,
+    "first_step_mean_A": 0.002961135994654924,
+    "later_rows_mean_A": 0.00462599144723188
+   },
+   "injection 0.5 % of reading, jitter 0.1 V": {
+    "mean_A": 0.023229943999602275,
+    "p95_A": 0.04564021231617583,
+    "max_A": 0.09518554061995133,
+    "first_step_mean_A": 0.02294509729369786,
+    "later_rows_mean_A": 0.02328679962952332
+   },
+   "injection 0.5 % of full scale, jitter 0.1 V": {
+    "mean_A": 0.023329706302581805,
+    "p95_A": 0.04584487346535439,
+    "max_A": 0.09885099138912778,
+    "first_step_mean_A": 0.02306198338931112,
+    "later_rows_mean_A": 0.023383144009821468
+   },
+   "injection 0.5 % of reading, jitter 0.02 V": {
+    "mean_A": 0.022698325764725896,
+    "p95_A": 0.04472804596070466,
+    "max_A": 0.09757253936903965,
+    "first_step_mean_A": 0.022424353434626027,
+    "later_rows_mean_A": 0.02275301086055421
+   },
+   "injection 0.5 % of full scale, jitter 0.02 V": {
+    "mean_A": 0.022784099998071194,
+    "p95_A": 0.04492131495196432,
+    "max_A": 0.09760222854939116,
+    "first_step_mean_A": 0.02253133706176621,
+    "later_rows_mean_A": 0.022834551681964403
+   },
+   "double error, of reading (1 % / jitter 0.1 V)": {
+    "mean_A": 0.03342565645499573,
+    "p95_A": 0.06652137363047421,
+    "max_A": 0.12637320019943843,
+    "first_step_mean_A": 0.03344378598498183,
+    "later_rows_mean_A": 0.033422037786335825
+   },
+   "double error, of full scale (0.14 V / jitter 0.1 V)": {
+    "mean_A": 0.033689517585161456,
+    "p95_A": 0.06703428363299363,
+    "max_A": 0.12848815336694486,
+    "first_step_mean_A": 0.03373740432618331,
+    "later_rows_mean_A": 0.033679959353420566
+   }
+  }
+ },
+ "B_inj F": {
+  "seed": 4,
+  "best_epoch": 709,
+  "parameters": 562,
+  "tests": {
+   "perfect sensors": {
+    "mean_A": 0.004727683406021957,
+    "p95_A": 0.011455819690766589,
+    "max_A": 0.019973553323254123,
+    "first_step_mean_A": 0.004426445503294669,
+    "later_rows_mean_A": 0.004787810731915627
+   },
+   "injection 0.5 % of reading, jitter 0.1 V": {
+    "mean_A": 0.02231404754450597,
+    "p95_A": 0.044365309064933425,
+    "max_A": 0.0877119108949671,
+    "first_step_mean_A": 0.022279147105531787,
+    "later_rows_mean_A": 0.02232101369998984
+   },
+   "injection 0.5 % of full scale, jitter 0.1 V": {
+    "mean_A": 0.022330806728709355,
+    "p95_A": 0.044475707832564014,
+    "max_A": 0.0876461048667494,
+    "first_step_mean_A": 0.02230012743060963,
+    "later_rows_mean_A": 0.022336930341104514
+   },
+   "injection 0.5 % of reading, jitter 0.02 V": {
+    "mean_A": 0.022222540313098244,
+    "p95_A": 0.04421993321951198,
+    "max_A": 0.0866483908829423,
+    "first_step_mean_A": 0.02220382659427257,
+    "later_rows_mean_A": 0.022226275586316943
+   },
+   "injection 0.5 % of full scale, jitter 0.02 V": {
+    "mean_A": 0.022240592173809942,
+    "p95_A": 0.04423360482493307,
+    "max_A": 0.08753881941876784,
+    "first_step_mean_A": 0.0222269254724576,
+    "later_rows_mean_A": 0.022243320058311408
+   },
+   "double error, of reading (1 % / jitter 0.1 V)": {
+    "mean_A": 0.029131730236707582,
+    "p95_A": 0.05831870414626787,
+    "max_A": 0.11735373064030341,
+    "first_step_mean_A": 0.029152935902354057,
+    "later_rows_mean_A": 0.02912749756891388
+   },
+   "double error, of full scale (0.14 V / jitter 0.1 V)": {
+    "mean_A": 0.029194396957283625,
+    "p95_A": 0.05845982470130549,
+    "max_A": 0.11584150243260183,
+    "first_step_mean_A": 0.02922537193291304,
+    "later_rows_mean_A": 0.029188214327417472
+   }
+  }
+ }
+}
