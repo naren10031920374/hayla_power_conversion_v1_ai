@@ -54,3 +54,12 @@ Direct injection reading (step 4, offline)
                              (writes to results/version_c/)
 - weights/results_version_c.json   results of that run
   Offline estimates only; not run in Simulink.
+
+Current-sensor sweep (step 5, offline)
+- current_sensor_sweep.py    how much error on the load, tie-line and source current sensors the network
+                             can take: fixed error 0 to 2 % (jitter 0.27 A) and jitter 0 to 1 A (fixed 0.5 %),
+                             versions A and B, trained at the usual level and matched to each level.
+                             Needs train_version_b.py and train_version_c.py. Run: `python current_sensor_sweep.py`
+                             (writes to results/current_sensor_sweep/)
+- weights/results_current_sensor_sweep.json   results of that run
+  Offline estimates only; not run in Simulink. The error sizes are assumptions, not Hayla numbers.
