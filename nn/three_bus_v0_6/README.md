@@ -76,3 +76,15 @@ Simulink runs after the sensor sweeps (step 6)
 - weights/results_simulink_noise_step6.json   Simulink closed-loop results of these arms (50 settings, 3 steps), with the
                               Step 3 arms b_noisy and a_clean for comparison. Mean gap over steps 1 to 3: A noisy 0.0240 A,
                               B noisy 0.0216 A, B at 1 % + 0.5 A 0.041 A, B at 2 % + 1 A 0.082 A (no injection 2.53 A).
+
+Real recorded noise (step 7, offline)
+- real_noise_replay.py   tests the noise-trained networks A and B against the real current noise in Phil's Rigol
+                         screen-data recording (10-29 test, current probe, 0.5 ms per reading, 1.25 A per V as Phil
+                         gave, scale not confirmed) instead of a bell curve. The recording is cut into 50 ms
+                         windows (100 readings) and each current sensor draws one window. Also tests single
+                         readings (no averaging). Needs the recording: python real_noise_replay.py --recording "<csv>"
+- weights/results_real_noise_replay.json   results (mean gap A / B: bell curve 0.27 A 0.024 / 0.022; recorded
+                         driven windows 0.017 / 0.014; recorded idle windows 0.016 / 0.012; single driven
+                         readings with no averaging 0.109 / 0.113)
+  Offline only. The recording is a current probe on the injection leg, not the load, tie or source sensors, and
+  Phil considers that data obsolete.

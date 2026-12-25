@@ -1,0 +1,80 @@
+{
+ "recording_windows": {
+  "idle": {
+   "windows": 880,
+   "std_A": 0.04499714129462586,
+   "max_abs_A": 0.15225010171875022,
+   "excess_kurtosis": -0.11426060194965304,
+   "lag1_corr": 0.4204704403357085,
+   "raw_reading_std_A": 0.27777287843517806
+  },
+  "driven": {
+   "windows": 1290,
+   "std_A": 0.12237781965013923,
+   "max_abs_A": 1.3719558422093023,
+   "excess_kurtosis": 37.77314513422112,
+   "lag1_corr": 0.3300408207361003,
+   "raw_reading_std_A": 1.5995654427502448
+  }
+ },
+ "A_diff": {
+  "gaussian 0.27 A (training)": {
+   "mean_A": 0.023798781406454625,
+   "p95_A": 0.046915911390057366
+  },
+  "gaussian, std of recorded driven windows": {
+   "mean_A": 0.017425397445450345,
+   "p95_A": 0.034995883982321625
+  },
+  "recorded idle windows": {
+   "mean_A": 0.015578467442831083,
+   "p95_A": 0.031807496646192125
+  },
+  "recorded driven windows": {
+   "mean_A": 0.017071131452111758,
+   "p95_A": 0.0353170626233215
+  },
+  "recorded driven windows x2": {
+   "mean_A": 0.02081211049843493,
+   "p95_A": 0.043484209251726434
+  },
+  "recorded idle single readings (no averaging)": {
+   "mean_A": 0.023805949936828108,
+   "p95_A": 0.0484306736372211
+  },
+  "recorded driven single readings (no averaging)": {
+   "mean_A": 0.10935091460386237,
+   "p95_A": 0.2095251043696485
+  }
+ },
+ "B_diff": {
+  "gaussian 0.27 A (training)": {
+   "mean_A": 0.022244415447902618,
+   "p95_A": 0.04411689521411119
+  },
+  "gaussian, std of recorded driven windows": {
+   "mean_A": 0.014486863283511077,
+   "p95_A": 0.029305038791955673
+  },
+  "recorded idle windows": {
+   "mean_A": 0.012024630617939952,
+   "p95_A": 0.02515145994615792
+  },
+  "recorded driven windows": {
+   "mean_A": 0.014124346099810382,
+   "p95_A": 0.030167840931095917
+  },
+  "recorded driven windows x2": {
+   "mean_A": 0.01920275063981769,
+   "p95_A": 0.04416983465467864
+  },
+  "recorded idle single readings (no averaging)": {
+   "mean_A": 0.022614757261462545,
+   "p95_A": 0.045425083327915415
+  },
+  "recorded driven single readings (no averaging)": {
+   "mean_A": 0.11337300181524798,
+   "p95_A": 0.22061965335083036
+  }
+ }
+}
